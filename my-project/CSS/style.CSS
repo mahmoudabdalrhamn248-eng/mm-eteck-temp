@@ -52,6 +52,10 @@ button{cursor:pointer;font-family:inherit}
 .nav a:hover,.nav a.active{color:var(--blue)}
 .nav a.active{border-bottom:3px solid var(--blue)}
 .header-btns{display:flex;align-items:center;gap:12px}
+.admin-header-actions{width:260px;max-width:calc(100vw - 88px);gap:8px}
+.admin-header-actions .btn-outline,.admin-header-actions .btn-primary{flex:1;min-width:0;
+  min-height:44px;padding:8px 10px;display:inline-flex;align-items:center;justify-content:center;
+  white-space:nowrap;text-align:center}
 .auth-action-message{color:var(--red);font-size:13px;font-weight:800}
 .btn-primary{background:var(--blue);color:#fff;padding:11px 22px;border-radius:10px;
   font-weight:800;border:none;display:inline-block;transition:.2s}
@@ -407,6 +411,8 @@ footer p{line-height:1.9;font-size:15px}
   .admin-grid{grid-template-columns:1fr}
 }
 @media(max-width:480px){
+  .admin-header-actions{max-width:calc(100vw - 78px)}
+  .admin-header-actions .btn-outline,.admin-header-actions .btn-primary{padding:6px 4px;font-size:12px}
   .cats,.footer-grid{grid-template-columns:1fr}
   .hero-stats{justify-content:space-between;gap:12px}
   .topbar{font-size:13px;gap:8px}
