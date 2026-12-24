@@ -144,7 +144,48 @@ function renderCourses(courses) {
       }
     });
 
-    item.append(title, category, status, publishButton);
+    const deleteButton = document.createElement('button');
+    deleteButton.type = 'button';
+    deleteButton.className = 'btn-danger admin-action';
+    deleteButton.textContent = 'حذف';
+    deleteButton.addEventListener('click', async () => {
+      if (!window.confirm(`هل أنت متأكد من حذف دورة "${course.title}"؟ سيتم حذف جميع دروسها نهائيًا.`)) {
+        return;
+      }
+
+      deleteButton.disabled = true;
+      deleteButton.textContent = 'جاري الحذف...';
+      showMessage(courseMessage, '');
+
+      try {
+        const { data, error } = await window.supabaseClient
+          .from('courses')
+          .delete()
+          .eq('id', course.id)
+          .select('id')
+          .maybeSingle();
+        if (error) throw error;
+        if (!data) throw new Error('لم يتم حذف الدورة.');
+      } catch (error) {
+        console.error('MMETECK: تعذر حذف الدورة', error);
+        showMessage(courseMessage, 'تعذر حذف الدورة. حاول مرة أخرى.', 'error');
+        deleteButton.disabled = false;
+        deleteButton.textContent = 'حذف';
+        return;
+      }
+
+      showMessage(courseMessage, `تم حذف دورة "${course.title}" وجميع دروسها.`, 'success');
+      await loadAdminDashboardData().catch((refreshError) => {
+        console.error('MMETECK: تعذر تحديث قائمة الدورات بعد الحذف', refreshError);
+        showMessage(courseMessage, 'تم حذف الدورة، لكن تعذر تحديث القائمة. حدّث الصفحة.', 'error');
+      });
+    });
+
+    const courseActions = document.createElement('div');
+    courseActions.className = 'admin-course-actions';
+    courseActions.append(publishButton, deleteButton);
+
+    item.append(title, category, status, courseActions);
     coursesList.append(item);
   });
 }
