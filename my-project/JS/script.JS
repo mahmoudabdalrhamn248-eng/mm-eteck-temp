@@ -195,8 +195,20 @@ const courseImages = [
   'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=800&q=80'
 ];
 
+function isCourseFree(course) {
+  return course.is_free || Number(course.price) === 0;
+}
+
+function updatePricingVisibility() {
+  const allCoursesAreFree = allCourses.length > 0 && allCourses.every(isCourseFree);
+  $('#pricing').classList.toggle('hidden', allCoursesAreFree);
+  $$('a[href="#pricing"]').forEach((link) => {
+    link.classList.toggle('hidden', allCoursesAreFree);
+  });
+}
+
 function courseCard(c, index) {
-  const free = c.is_free || Number(c.price) === 0;
+  const free = isCourseFree(c);
   const rating = Number(c.rating) > 0 ? `⭐ ${Number(c.rating).toFixed(1)}` : 'جديد';
   const price = free
     ? '<span class="price-now free">مجاني</span>'
@@ -236,8 +248,9 @@ function courseCard(c, index) {
 }
 
 function renderCourses() {
+  updatePricingVisibility();
   const list = allCourses.filter(c => {
-    const free = c.is_free || Number(c.price) === 0;
+    const free = isCourseFree(c);
     const matchFilter =
       activeFilter === 'all' ||
       (activeFilter === 'free' && free) ||
