@@ -116,6 +116,8 @@ function renderCourses(courses) {
     category.textContent = course.category || 'دورة عامة';
     const status = document.createElement('span');
     status.textContent = course.is_published ? ' · منشورة' : ' · مسودة';
+    const priceInfo = document.createElement('span');
+    priceInfo.textContent = course.is_free ? ' · مجانية' : ` · السعر: ${course.price} جنيه`;
     const publishButton = document.createElement('button');
     publishButton.type = 'button';
     publishButton.className = course.is_published ? 'btn-outline admin-action' : 'btn-primary admin-action';
@@ -142,6 +144,115 @@ function renderCourses(courses) {
         showMessage(courseMessage, 'تعذر تحديث الدورة. حاول مرة أخرى.', 'error');
         publishButton.disabled = false;
       }
+    });
+
+    const editPriceButton = document.createElement('button');
+    editPriceButton.type = 'button';
+    editPriceButton.className = 'btn-outline admin-action';
+    editPriceButton.textContent = 'تعديل السعر';
+
+    const priceForm = document.createElement('form');
+    priceForm.className = 'admin-course-price-form hidden';
+
+    const priceField = document.createElement('div');
+    priceField.className = 'field';
+    const priceLabel = document.createElement('label');
+    priceLabel.htmlFor = `coursePrice-${course.id}`;
+    priceLabel.textContent = 'السعر بالجنيه';
+    const priceInput = document.createElement('input');
+    priceInput.id = `coursePrice-${course.id}`;
+    priceInput.type = 'number';
+    priceInput.name = 'price';
+    priceInput.min = '0.01';
+    priceInput.step = '0.01';
+    priceInput.required = true;
+    priceInput.defaultValue = course.is_free ? '0' : String(course.price);
+    priceInput.value = priceInput.defaultValue;
+    priceInput.disabled = course.is_free;
+    priceField.append(priceLabel, priceInput);
+
+    const freeLabel = document.createElement('label');
+    freeLabel.className = 'admin-checkbox';
+    const freeCheckbox = document.createElement('input');
+    freeCheckbox.type = 'checkbox';
+    freeCheckbox.defaultChecked = course.is_free;
+    freeCheckbox.checked = course.is_free;
+    const freeText = document.createElement('span');
+    freeText.textContent = 'الكورس مجاني';
+    freeLabel.append(freeCheckbox, freeText);
+    freeCheckbox.addEventListener('change', () => {
+      priceInput.disabled = freeCheckbox.checked;
+      if (freeCheckbox.checked) {
+        priceInput.value = '0';
+      } else if (Number(priceInput.value) === 0) {
+        priceInput.value = '';
+      }
+    });
+
+    const savePriceButton = document.createElement('button');
+    savePriceButton.type = 'submit';
+    savePriceButton.className = 'btn-primary admin-action';
+    savePriceButton.textContent = 'حفظ السعر';
+    const cancelPriceButton = document.createElement('button');
+    cancelPriceButton.type = 'button';
+    cancelPriceButton.className = 'btn-outline admin-action';
+    cancelPriceButton.textContent = 'إلغاء';
+
+    const priceFormActions = document.createElement('div');
+    priceFormActions.className = 'admin-course-actions';
+    priceFormActions.append(savePriceButton, cancelPriceButton);
+    priceForm.append(priceField, freeLabel, priceFormActions);
+
+    editPriceButton.addEventListener('click', () => {
+      priceForm.classList.remove('hidden');
+      priceInput.focus();
+    });
+    cancelPriceButton.addEventListener('click', () => {
+      priceForm.reset();
+      priceInput.disabled = freeCheckbox.checked;
+      priceForm.classList.add('hidden');
+    });
+    priceForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const isFree = freeCheckbox.checked;
+      const price = isFree ? 0 : Number(priceInput.value);
+      if (!isFree && (!Number.isFinite(price) || price <= 0)) {
+        priceInput.reportValidity();
+        return;
+      }
+
+      savePriceButton.disabled = true;
+      cancelPriceButton.disabled = true;
+      savePriceButton.textContent = 'جاري الحفظ...';
+      showMessage(courseMessage, '');
+
+      try {
+        const { data, error } = await window.supabaseClient
+          .from('courses')
+          .update({ price, is_free: isFree })
+          .eq('id', course.id)
+          .select('id')
+          .maybeSingle();
+        if (error) throw error;
+        if (!data) throw new Error('لم يتم تحديث سعر الدورة.');
+      } catch (error) {
+        console.error('MMETECK: تعذر تحديث سعر الدورة', error);
+        showMessage(courseMessage, 'تعذر تحديث سعر الدورة. حاول مرة أخرى.', 'error');
+        savePriceButton.disabled = false;
+        cancelPriceButton.disabled = false;
+        savePriceButton.textContent = 'حفظ السعر';
+        return;
+      }
+
+      showMessage(
+        courseMessage,
+        isFree ? `تم جعل دورة "${course.title}" مجانية.` : `تم تحديث سعر دورة "${course.title}".`,
+        'success'
+      );
+      await loadAdminDashboardData().catch((refreshError) => {
+        console.error('MMETECK: تعذر تحديث قائمة الدورات بعد تعديل السعر', refreshError);
+        showMessage(courseMessage, 'تم تحديث السعر، لكن تعذر تحديث القائمة. حدّث الصفحة.', 'error');
+      });
     });
 
     const deleteButton = document.createElement('button');
@@ -185,7 +296,7 @@ function renderCourses(courses) {
     courseActions.className = 'admin-course-actions';
     courseActions.append(publishButton, deleteButton);
 
-    item.append(title, category, status, courseActions);
+    item.append(title, category, status, priceInfo, editPriceButton, priceForm, courseActions);
     coursesList.append(item);
   });
 }
@@ -438,7 +549,7 @@ async function loadAdminDashboardData() {
     window.supabaseClient.from('courses').select('id', { count: 'exact', head: true })
       .eq('is_published', true),
     window.supabaseClient.from('courses')
-      .select('id,title,category,is_published')
+      .select('id,title,category,is_published,price,is_free')
       .order('created_at', { ascending: false }),
     window.supabaseClient.rpc('list_admins'),
     window.supabaseClient.rpc('list_admin_users')

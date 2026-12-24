@@ -138,6 +138,10 @@ button{cursor:pointer;font-family:inherit}
 .admin-action:disabled{opacity:.6;cursor:wait}
 .admin-course-actions{display:flex;gap:8px;margin-top:10px}
 .admin-course-actions .admin-action{flex:1;margin-top:0}
+.admin-course-price-form{margin-top:12px;padding:12px;border:1px solid var(--border);
+  border-radius:10px;background:var(--surface)}
+.admin-course-price-form .field{margin-bottom:10px}
+.admin-course-price-form .admin-checkbox{margin:8px 0 12px}
 .btn-danger{background:var(--red);color:#fff;border:1px solid var(--red);
   transition:background-color .2s,border-color .2s}
 .btn-danger:hover{background:#982d40;border-color:#982d40}
