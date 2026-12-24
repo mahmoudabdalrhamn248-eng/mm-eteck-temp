@@ -1,0 +1,110 @@
+window.MMETECK_COURSE_CATALOG = [
+  {
+    id: '00000000-0000-4000-8000-000000000001',
+    title: 'أساسيات البرمجة من الصفر',
+    description: 'ابدأ رحلتك في البرمجة خطوة بخطوة وتعلّم التفكير المنطقي من خلال تطبيقات عملية.',
+    category: 'البرمجة',
+    price: 0,
+    is_free: true,
+    lessons_count: 24,
+    level: 'مبتدئ',
+    rating: 4.9,
+    thumbnail_url: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=800&q=80'
+  },
+  {
+    id: '00000000-0000-4000-8000-000000000002',
+    title: 'تطوير مواقع الويب الكامل',
+    description: 'ابنِ موقعاً متكاملاً باستخدام HTML وCSS وJavaScript، ثم اربطه بقاعدة بيانات وجهّزه للنشر.',
+    category: 'البرمجة',
+    price: 499,
+    is_free: false,
+    lessons_count: 86,
+    level: 'متوسط',
+    rating: 4.9,
+    thumbnail_url: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=800&q=80'
+  },
+  {
+    id: '00000000-0000-4000-8000-000000000003',
+    title: 'مدخل إلى الذكاء الاصطناعي',
+    description: 'تعرّف على أساسيات Python والبيانات والتعلم الآلي وطبّق نموذجاً أولياً بنفسك.',
+    category: 'الذكاء الاصطناعي',
+    price: 699,
+    is_free: false,
+    lessons_count: 54,
+    level: 'مبتدئ',
+    rating: 4.9,
+    thumbnail_url: 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=800&q=80'
+  },
+  {
+    id: '00000000-0000-4000-8000-000000000004',
+    title: 'تصميم واجهات وتجربة المستخدم باستخدام Figma',
+    description: 'تعلّم البحث عن احتياجات المستخدم، وبناء النماذج الأولية، وتصميم واجهات قابلة للاختبار.',
+    category: 'UI/UX',
+    price: 599,
+    is_free: false,
+    lessons_count: 36,
+    level: 'مبتدئ',
+    rating: 0,
+    thumbnail_url: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=800&q=80'
+  },
+  {
+    id: '00000000-0000-4000-8000-000000000005',
+    title: 'أساسيات الأمن السيبراني وحماية الأنظمة',
+    description: 'افهم أساسيات الشبكات والتهديدات وممارسات الحماية والدفاع ضمن بيئات تدريبية آمنة.',
+    category: 'الأمن السيبراني',
+    price: 749,
+    is_free: false,
+    lessons_count: 40,
+    level: 'مبتدئ إلى متوسط',
+    rating: 0,
+    thumbnail_url: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=800&q=80'
+  },
+  {
+    id: '00000000-0000-4000-8000-000000000006',
+    title: 'الحوسبة السحابية ونشر التطبيقات',
+    description: 'تعلّم مبادئ Linux والشبكات، وانشر تطبيقاً سحابياً وتعرّف على مراقبته وإدارته.',
+    category: 'الحوسبة السحابية',
+    price: 799,
+    is_free: false,
+    lessons_count: 36,
+    level: 'متوسط',
+    rating: 0,
+    thumbnail_url: 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=800&q=80'
+  },
+  {
+    id: '00000000-0000-4000-8000-000000000007',
+    title: 'قواعد البيانات وSQL للمطورين',
+    description: 'صمّم الجداول والعلاقات، واكتب استعلامات SQL، واربط قاعدة بيانات بتطبيق عملي.',
+    category: 'قواعد البيانات',
+    price: 549,
+    is_free: false,
+    lessons_count: 32,
+    level: 'مبتدئ',
+    rating: 0,
+    thumbnail_url: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=800&q=80'
+  },
+  {
+    id: '00000000-0000-4000-8000-000000000008',
+    title: 'تطوير تطبيقات الموبايل باستخدام Flutter',
+    description: 'أنشئ تطبيقاً متعدد المنصات، وتعلّم التنقل بين الشاشات والتعامل مع البيانات وواجهات API.',
+    category: 'تطبيقات الموبايل',
+    price: 699,
+    is_free: false,
+    lessons_count: 48,
+    level: 'مبتدئ إلى متوسط',
+    rating: 0,
+    thumbnail_url: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=800&q=80'
+  },
+  {
+    id: '00000000-0000-4000-8000-000000000009',
+    title: 'التسويق الرقمي وصناعة المحتوى',
+    description: 'خطط لمحتوى وحملات رقمية، وحدد الجمهور المناسب، وتعلّم قراءة مؤشرات الأداء وتحسينها.',
+    category: 'التسويق الرقمي',
+    price: 499,
+    is_free: false,
+    lessons_count: 30,
+    level: 'مبتدئ',
+    rating: 0,
+    thumbnail_url: 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=800&q=80'
+  }
+];

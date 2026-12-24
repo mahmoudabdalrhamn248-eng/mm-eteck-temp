@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة الإدارة | MMETECK</title>
+<link rel="stylesheet" href="../CSS/style.CSS">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="icon" type="image/jpeg" href="../IMGS/1d99596d-9741-4450-a28f-26af4f25e69e.jpg">
+<script src="../JS/theme.JS"></script>
+</head>
+<body>
+<header class="header">
+  <div class="container header-flex">
+    <a href="index.html" class="logo">
+      <img src="../IMGS/1d99596d-9741-4450-a28f-26af4f25e69e.jpg"
+        data-light-src="../IMGS/1d99596d-9741-4450-a28f-26af4f25e69e.jpg"
+        data-dark-src="../IMGS/1b170049-7a18-4773-bf3a-ea6121a8a762.jpg" alt="MMETECK">
+    </a>
+    <div class="header-btns">
+      <a href="index.html" class="btn-outline">العودة للمنصة</a>
+      <button class="btn-primary" id="logoutBtn" type="button">تسجيل الخروج</button>
+    </div>
+  </div>
+</header>
+<button class="theme-toggle" id="themeToggle" type="button" aria-label="تفعيل الوضع الليلي">🌙</button>
+
+<main class="container admin-page">
+  <header class="admin-heading">
+    <h1>لوحة الإدارة</h1>
+    <p>إدارة المنصة والمسؤولين بصلاحيات آمنة.</p>
+  </header>
+
+  <p class="admin-state" id="adminState" role="status" aria-live="polite">
+    جاري التحقق من صلاحيات الحساب...
+  </p>
+
+  <section id="adminDashboard" class="hidden" aria-label="محتوى لوحة الإدارة">
+    <div class="admin-stats">
+      <article class="admin-stat">
+        <span>إجمالي الدورات</span>
+        <strong id="courseCount">—</strong>
+      </article>
+      <article class="admin-stat">
+        <span>الدورات المنشورة</span>
+        <strong id="publishedCourseCount">—</strong>
+      </article>
+      <article class="admin-stat">
+        <span>المسؤولون</span>
+        <strong id="adminCount">—</strong>
+      </article>
+    </div>
+
+    <div class="admin-grid">
+      <section class="admin-panel" aria-labelledby="addAdminTitle">
+        <h2 id="addAdminTitle">إضافة مسؤول</h2>
+        <p>أدخل بريد حساب مسجل بالفعل في المنصة لمنحه صلاحيات الإدارة.</p>
+        <form id="addAdminForm">
+          <div class="field">
+            <label for="adminEmail">البريد الإلكتروني للحساب</label>
+            <input id="adminEmail" type="email" required autocomplete="email"
+              placeholder="name@email.com">
+          </div>
+          <button class="auth-btn" id="addAdminBtn" type="submit">إضافة المسؤول</button>
+          <p class="msg" id="adminMessage" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section class="admin-panel" aria-labelledby="adminsTitle">
+        <h2 id="adminsTitle">المسؤولون الحاليون</h2>
+        <p>تظهر هنا حسابات المسؤولين فقط.</p>
+        <ul class="admin-list" id="adminsList" aria-live="polite"></ul>
+      </section>
+
+      <section class="admin-panel admin-course-form-panel" aria-labelledby="createCourseTitle">
+        <h2 id="createCourseTitle">إضافة دورة وفيديوهات</h2>
+        <p>أضف رابط فيديو YouTube في كل سطر، أو رابط قائمة تشغيل كاملة. الدورة الجديدة تكون مسودة إلا لو اخترت نشرها فوراً.</p>
+        <form id="createCourseForm">
+          <div class="field">
+            <label for="newCourseTitle">اسم الدورة</label>
+            <input id="newCourseTitle" name="title" type="text" maxlength="200" required>
+          </div>
+          <div class="field">
+            <label for="newCourseCategory">المجال</label>
+            <input id="newCourseCategory" name="category" type="text" maxlength="100" required>
+          </div>
+          <div class="field">
+            <label for="newCourseDescription">وصف الدورة</label>
+            <textarea id="newCourseDescription" name="description" rows="3" maxlength="2000"></textarea>
+          </div>
+          <div class="field">
+            <label for="newCoursePrice">السعر بالجنيه (اكتب 0 للمجاني)</label>
+            <input id="newCoursePrice" name="price" type="number" min="0" step="0.01" value="0" required>
+          </div>
+          <div class="field">
+            <label for="newCourseLevel">المستوى</label>
+            <input id="newCourseLevel" name="level" type="text" maxlength="100" value="كل المستويات">
+          </div>
+          <div class="field">
+            <label for="newCourseThumbnail">رابط صورة الغلاف (اختياري)</label>
+            <input id="newCourseThumbnail" name="thumbnail_url" type="url" placeholder="https://...">
+          </div>
+          <div class="field">
+            <label for="newCourseVideos">روابط YouTube</label>
+            <textarea id="newCourseVideos" name="videos" rows="5" required
+              placeholder="رابط Playlist كامل، أو رابط لكل فيديو في سطر&#10;اختياري: عنوان الدرس | رابط الفيديو"></textarea>
+          </div>
+          <div class="field">
+            <label for="newCourseLessonCount">عدد الدروس (اختياري لقائمة التشغيل)</label>
+            <input id="newCourseLessonCount" name="lesson_count" type="number" min="0" step="1">
+          </div>
+          <label class="admin-checkbox">
+            <input id="publishCourseImmediately" name="publish" type="checkbox">
+            نشر الدورة فور حفظها
+          </label>
+          <button class="auth-btn" id="createCourseBtn" type="submit">إضافة الدورة</button>
+          <p class="msg" id="createCourseMessage" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section class="admin-panel" aria-labelledby="coursesTitle">
+        <h2 id="coursesTitle">نشر الدورات</h2>
+        <p>انشر الدورة ليتمكن الطلاب من رؤيتها، أو ألغِ نشرها لإخفائها.</p>
+        <p class="msg" id="courseMessage" role="status" aria-live="polite"></p>
+        <ul class="admin-list" id="adminCourses" aria-live="polite"></ul>
+      </section>
+
+      <section class="admin-panel" aria-labelledby="usersTitle">
+        <h2 id="usersTitle">إدارة حسابات الطلاب</h2>
+        <p>الحظر يظل مفعّلاً لحد ما ترفعه يدويًا من نفس الزر.</p>
+        <p class="msg" id="userMessage" role="status" aria-live="polite"></p>
+        <ul class="admin-list" id="adminUsers" aria-live="polite"></ul>
+      </section>
+    </div>
+  </section>
+
+  <section class="admin-denied hidden" id="adminDenied" aria-labelledby="deniedTitle">
+    <h2 id="deniedTitle">الصفحة دي للمسؤولين فقط</h2>
+    <p>سجّل الدخول بحساب لديه صلاحيات الإدارة للمتابعة.</p>
+    <a class="btn-primary" href="login.html">تسجيل الدخول</a>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../DATABASE/config.JS"></script>
+<script src="../JS/admin.JS"></script>
+</body>
+</html>
