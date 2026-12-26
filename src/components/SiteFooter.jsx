@@ -16,7 +16,7 @@ export default function SiteFooter() {
     <footer id="footer">
       <div className="container footer-grid">
         <div>
-          <img src="/images/logo-dark.jpg" alt="MMETECK" className="footer-logo" />
+          <img src={`${import.meta.env.BASE_URL}images/logo-dark.jpg`} alt="MMETECK" className="footer-logo" />
           <p>منصة عربية لتعليم التكنولوجيا من الصفر حتى الاحتراف.</p>
         </div>
         <div>

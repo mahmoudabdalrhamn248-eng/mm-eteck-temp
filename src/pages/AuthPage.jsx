@@ -93,7 +93,7 @@ export default function AuthPage() {
     <div className="auth-wrap">
       <div className="auth-card">
         <ThemeToggle />
-        <img src="/images/logo-light.jpg" alt="MMETECK" />
+        <img src={`${import.meta.env.BASE_URL}images/logo-light.jpg`} alt="MMETECK" />
         {forgot ? (
           <>
             <h1>استعادة كلمة المرور</h1>

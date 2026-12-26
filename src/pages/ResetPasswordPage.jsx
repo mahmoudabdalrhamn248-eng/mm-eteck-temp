@@ -44,7 +44,7 @@ export default function ResetPasswordPage() {
     <main className="auth-wrap">
       <section className="auth-card">
         <ThemeToggle />
-        <img src="/images/logo-light.jpg" alt="MMETECK" />
+        <img src={`${import.meta.env.BASE_URL}images/logo-light.jpg`} alt="MMETECK" />
         <h1>تعيين كلمة مرور جديدة</h1>
         <p>اكتب كلمة مرور جديدة لا تقل عن 8 أحرف أو أرقام.</p>
         {message && <p className="msg">{message}</p>}

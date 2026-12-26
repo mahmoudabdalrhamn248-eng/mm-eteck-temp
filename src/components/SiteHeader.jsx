@@ -30,7 +30,7 @@ export default function SiteHeader({ admin = false }) {
     <header className="header">
       <div className="container header-flex">
         <Link to="/" className="logo">
-          <img src="/images/logo-light.jpg" alt="MMETECK" />
+          <img src={`${import.meta.env.BASE_URL}images/logo-light.jpg`} alt="MMETECK" />
         </Link>
         {!admin && (
           <nav className={`nav ${menuOpen ? 'open' : ''}`} id="nav">
