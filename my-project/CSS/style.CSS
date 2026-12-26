@@ -137,11 +137,12 @@ button{cursor:pointer;font-family:inherit}
   font:inherit;font-weight:800}
 .admin-action:disabled{opacity:.6;cursor:wait}
 .admin-course-actions{display:flex;gap:8px;margin-top:10px}
-.admin-course-actions .admin-action{flex:1;margin-top:0}
-.admin-course-price-form{margin-top:12px;padding:12px;border:1px solid var(--border);
+.admin-course-actions .admin-action{display:flex;flex:1 1 0;align-items:center;justify-content:center;
+  min-width:0;height:42px;margin-top:0;padding:8px 6px;text-align:center;white-space:nowrap}
+.admin-course-edit-form,.admin-course-add-lesson-form{margin-top:12px;padding:12px;border:1px solid var(--border);
   border-radius:10px;background:var(--surface)}
-.admin-course-price-form .field{margin-bottom:10px}
-.admin-course-price-form .admin-checkbox{margin:8px 0 12px}
+.admin-course-edit-form .field,.admin-course-add-lesson-form .field{margin-bottom:10px}
+.admin-course-edit-form .admin-checkbox{margin:8px 0 12px}
 .btn-danger{background:var(--red);color:#fff;border:1px solid var(--red);
   transition:background-color .2s,border-color .2s}
 .btn-danger:hover{background:#982d40;border-color:#982d40}
@@ -227,9 +228,24 @@ button{cursor:pointer;font-family:inherit}
 .course-video-content{margin-top:32px;padding:clamp(20px,4vw,36px);
   border:1px solid var(--border);border-radius:24px;background:var(--surface);box-shadow:var(--shadow)}
 .course-video-content h2{color:var(--navy);font-size:clamp(22px,3vw,30px);margin-bottom:20px}
-.course-playlist iframe,.course-player-wrap iframe{display:block;width:100%;aspect-ratio:16/9;
+.course-playlist iframe,.course-player-wrap iframe,#coursePlaylist iframe{display:block;width:100%;aspect-ratio:16/9;
   border:0;border-radius:16px;background:#000}
 .course-player-wrap{margin-top:20px}
+.course-access-gate{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;
+  padding:24px;border:1px solid var(--border);border-radius:14px;background:var(--surface-soft);
+  text-align:center}
+.course-access-gate p{width:100%;margin:0;color:var(--muted);font-weight:800}
+.course-embed-wrap{position:relative;width:100%;aspect-ratio:16/9}
+.course-embed-wrap iframe{position:absolute;inset:0;width:100%;height:100%;min-height:360px}
+.course-brand-overlay{position:absolute;top:16px;right:16px;width:92px;height:92px;border-radius:50%;
+  overflow:hidden;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.35);pointer-events:none;z-index:2}
+.course-brand-overlay img{width:100%;height:100%;object-fit:cover}
+.course-youtube-mask{display:none}
+.course-simple-play-button{display:block;width:100%;margin-top:12px;padding:13px 18px;
+  border:1px solid var(--blue);border-radius:12px;background:var(--blue);color:#fff;
+  font:inherit;font-size:16px;font-weight:900;cursor:pointer}
+.course-simple-play-button:hover,.course-simple-play-button:focus-visible{
+  background:var(--navy);border-color:var(--navy)}
 .course-lesson-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
   gap:10px;list-style:none;margin-top:18px}
 .course-lesson-list button{width:100%;height:100%;padding:12px 16px;text-align:right;
@@ -237,6 +253,8 @@ button{cursor:pointer;font-family:inherit}
   color:var(--text);font:inherit;font-weight:800}
 .course-lesson-list button:hover,.course-lesson-list button:focus-visible{
   border-color:var(--blue);color:var(--blue)}
+.course-lesson-description{margin:0;padding:10px 12px 12px;color:var(--muted);
+  font-size:14px;line-height:1.7;white-space:pre-wrap}
 
 /* الهيرو */
 .hero{background:linear-gradient(180deg,var(--bg-alt),var(--bg));padding:64px 0 56px}
@@ -434,4 +452,6 @@ footer p{line-height:1.9;font-size:15px}
   .course-lesson-list{grid-template-columns:1fr}
   .admin-stats{grid-template-columns:1fr}
   .admin-panel{padding:20px}
+  .admin-course-actions{flex-wrap:wrap}
+  .admin-course-actions .admin-action{flex-basis:calc(50% - 8px)}
 }

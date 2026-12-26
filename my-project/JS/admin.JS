@@ -108,6 +108,40 @@ function renderCourses(courses) {
     return;
   }
 
+  function createEditField(courseId, name, labelText, type, value, options = {}) {
+    const field = document.createElement('div');
+    field.className = 'field';
+    const label = document.createElement('label');
+    const inputId = `courseEdit-${courseId}-${name}`;
+    label.htmlFor = inputId;
+    label.textContent = labelText;
+    const input = document.createElement(type === 'textarea' ? 'textarea' : 'input');
+    input.id = inputId;
+    input.name = name;
+    if (type !== 'textarea') input.type = type;
+    if (type === 'textarea') input.rows = options.rows || 3;
+    input.value = value ?? '';
+    ['min', 'max', 'step', 'maxLength', 'required'].forEach((attribute) => {
+      if (options[attribute] !== undefined) input[attribute] = options[attribute];
+    });
+    field.append(label, input);
+    return { field, input };
+  }
+
+  function createEditCheckbox(name, labelText, checked) {
+    const label = document.createElement('label');
+    label.className = 'admin-checkbox';
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.name = name;
+    input.defaultChecked = checked;
+    input.checked = checked;
+    const text = document.createElement('span');
+    text.textContent = labelText;
+    label.append(input, text);
+    return { label, input };
+  }
+
   courses.forEach((course) => {
     const item = document.createElement('li');
     const title = document.createElement('strong');
@@ -146,112 +180,302 @@ function renderCourses(courses) {
       }
     });
 
-    const editPriceButton = document.createElement('button');
-    editPriceButton.type = 'button';
-    editPriceButton.className = 'btn-outline admin-action';
-    editPriceButton.textContent = 'تعديل السعر';
+    const editButton = document.createElement('button');
+    editButton.type = 'button';
+    editButton.className = 'btn-outline admin-action';
+    editButton.textContent = 'تعديل البيانات';
 
-    const priceForm = document.createElement('form');
-    priceForm.className = 'admin-course-price-form hidden';
-
-    const priceField = document.createElement('div');
-    priceField.className = 'field';
-    const priceLabel = document.createElement('label');
-    priceLabel.htmlFor = `coursePrice-${course.id}`;
-    priceLabel.textContent = 'السعر بالجنيه';
-    const priceInput = document.createElement('input');
-    priceInput.id = `coursePrice-${course.id}`;
-    priceInput.type = 'number';
-    priceInput.name = 'price';
-    priceInput.min = '0.01';
-    priceInput.step = '0.01';
-    priceInput.required = true;
-    priceInput.defaultValue = course.is_free ? '0' : String(course.price);
-    priceInput.value = priceInput.defaultValue;
-    priceInput.disabled = course.is_free;
-    priceField.append(priceLabel, priceInput);
-
-    const freeLabel = document.createElement('label');
-    freeLabel.className = 'admin-checkbox';
-    const freeCheckbox = document.createElement('input');
-    freeCheckbox.type = 'checkbox';
-    freeCheckbox.defaultChecked = course.is_free;
-    freeCheckbox.checked = course.is_free;
-    const freeText = document.createElement('span');
-    freeText.textContent = 'الكورس مجاني';
-    freeLabel.append(freeCheckbox, freeText);
-    freeCheckbox.addEventListener('change', () => {
-      priceInput.disabled = freeCheckbox.checked;
-      if (freeCheckbox.checked) {
-        priceInput.value = '0';
-      } else if (Number(priceInput.value) === 0) {
-        priceInput.value = '';
+    const editForm = document.createElement('form');
+    editForm.className = 'admin-course-edit-form hidden';
+    const titleField = createEditField(course.id, 'title', 'اسم الدورة', 'text', course.title, {
+      maxLength: 200,
+      required: true
+    });
+    const categoryField = createEditField(course.id, 'category', 'المجال', 'text', course.category, {
+      maxLength: 100,
+      required: true
+    });
+    const descriptionField = createEditField(
+      course.id,
+      'description',
+      'وصف الدورة',
+      'textarea',
+      course.description,
+      { maxLength: 2000, rows: 4 }
+    );
+    const priceField = createEditField(course.id, 'price', 'السعر بالجنيه', 'number', course.price, {
+      min: 0,
+      step: 0.01,
+      required: true
+    });
+    const freeCheckbox = createEditCheckbox('is_free', 'الدورة مجانية', course.is_free);
+    priceField.input.disabled = freeCheckbox.input.checked;
+    freeCheckbox.input.addEventListener('change', () => {
+      priceField.input.disabled = freeCheckbox.input.checked;
+      if (freeCheckbox.input.checked) {
+        priceField.input.value = '0';
+      } else if (Number(priceField.input.value) === 0) {
+        priceField.input.value = '';
       }
     });
-
-    const savePriceButton = document.createElement('button');
-    savePriceButton.type = 'submit';
-    savePriceButton.className = 'btn-primary admin-action';
-    savePriceButton.textContent = 'حفظ السعر';
-    const cancelPriceButton = document.createElement('button');
-    cancelPriceButton.type = 'button';
-    cancelPriceButton.className = 'btn-outline admin-action';
-    cancelPriceButton.textContent = 'إلغاء';
-
-    const priceFormActions = document.createElement('div');
-    priceFormActions.className = 'admin-course-actions';
-    priceFormActions.append(savePriceButton, cancelPriceButton);
-    priceForm.append(priceField, freeLabel, priceFormActions);
-
-    editPriceButton.addEventListener('click', () => {
-      priceForm.classList.remove('hidden');
-      priceInput.focus();
+    const levelField = createEditField(course.id, 'level', 'المستوى', 'text', course.level, {
+      maxLength: 100
     });
-    cancelPriceButton.addEventListener('click', () => {
-      priceForm.reset();
-      priceInput.disabled = freeCheckbox.checked;
-      priceForm.classList.add('hidden');
+    const ratingField = createEditField(course.id, 'rating', 'التقييم من 0 إلى 5', 'number', course.rating, {
+      min: 0,
+      max: 5,
+      step: 0.1,
+      required: true
     });
-    priceForm.addEventListener('submit', async (event) => {
-      event.preventDefault();
-      const isFree = freeCheckbox.checked;
-      const price = isFree ? 0 : Number(priceInput.value);
-      if (!isFree && (!Number.isFinite(price) || price <= 0)) {
-        priceInput.reportValidity();
+    const thumbnailField = createEditField(
+      course.id,
+      'thumbnail_url',
+      'رابط صورة الغلاف',
+      'url',
+      course.thumbnail_url
+    );
+    const lessonCountField = createEditField(
+      course.id,
+      'lessons_count',
+      'عدد الدروس',
+      'number',
+      course.lessons_count,
+      { min: 0, step: 1, required: true }
+    );
+    const publishedCheckbox = createEditCheckbox(
+      'is_published',
+      'الدورة منشورة',
+      course.is_published
+    );
+    const replaceVideosCheckbox = createEditCheckbox(
+      'replace_videos',
+      'تعديل روابط الفيديوهات وقائمة التشغيل'
+    );
+    const videosField = createEditField(
+      course.id,
+      'videos',
+      'روابط YouTube (عنوان الدرس | وصف الدرس | الرابط، درس في كل سطر)',
+      'textarea',
+      '',
+      { maxLength: 20000, rows: 5 }
+    );
+    const videosHelp = document.createElement('small');
+    videosHelp.textContent = 'لن تتغير الفيديوهات إلا عند تفعيل خيار تعديلها. اترك الحقل فارغاً لمسح كل الفيديوهات وقائمة التشغيل.';
+    videosField.field.append(videosHelp);
+    videosField.input.disabled = true;
+    replaceVideosCheckbox.input.addEventListener('change', () => {
+      videosField.input.disabled = !replaceVideosCheckbox.input.checked;
+    });
+    editForm.append(
+      titleField.field,
+      categoryField.field,
+      descriptionField.field,
+      priceField.field,
+      freeCheckbox.label,
+      levelField.field,
+      ratingField.field,
+      thumbnailField.field,
+      lessonCountField.field,
+      publishedCheckbox.label,
+      replaceVideosCheckbox.label,
+      videosField.field
+    );
+
+    const saveButton = document.createElement('button');
+    saveButton.type = 'submit';
+    saveButton.className = 'btn-primary admin-action';
+    saveButton.textContent = 'حفظ البيانات';
+    const cancelButton = document.createElement('button');
+    cancelButton.type = 'button';
+    cancelButton.className = 'btn-outline admin-action';
+    cancelButton.textContent = 'إلغاء';
+    const editFormActions = document.createElement('div');
+    editFormActions.className = 'admin-course-actions';
+    editFormActions.append(saveButton, cancelButton);
+    editForm.append(editFormActions);
+
+    let existingLessons = [];
+    let lessonsLoaded = false;
+    editButton.addEventListener('click', async () => {
+      editForm.classList.remove('hidden');
+      if (lessonsLoaded) {
+        titleField.input.focus();
         return;
       }
 
-      savePriceButton.disabled = true;
-      cancelPriceButton.disabled = true;
-      savePriceButton.textContent = 'جاري الحفظ...';
-      showMessage(courseMessage, '');
-
+      editButton.disabled = true;
+      editButton.textContent = 'جاري تحميل الفيديوهات...';
       try {
         const { data, error } = await window.supabaseClient
+          .from('course_lessons')
+          .select('title,description,youtube_video_id,position')
+          .eq('course_id', course.id)
+          .order('position', { ascending: true });
+        if (error) throw error;
+        existingLessons = data || [];
+        const videoLines = course.youtube_playlist_id
+          ? [`https://www.youtube.com/playlist?list=${course.youtube_playlist_id}`]
+          : [];
+        existingLessons.forEach((lesson) => {
+          const description = String(lesson.description || '').replace(/\s+/g, ' ').trim();
+          videoLines.push(
+            `${lesson.title} | ${description} | https://www.youtube.com/watch?v=${lesson.youtube_video_id}`
+          );
+        });
+        videosField.input.value = videoLines.join('\n');
+        videosField.input.defaultValue = videosField.input.value;
+        lessonsLoaded = true;
+        titleField.input.focus();
+      } catch (error) {
+        console.error('MMETECK: تعذر تحميل فيديوهات الدورة للتعديل', error);
+        replaceVideosCheckbox.input.disabled = true;
+        showMessage(courseMessage, 'تعذر تحميل الفيديوهات؛ يمكنك تعديل بيانات الدورة الأخرى دون تغييرها.', 'error');
+      } finally {
+        editButton.disabled = false;
+        editButton.textContent = 'تعديل البيانات';
+      }
+    });
+    cancelButton.addEventListener('click', () => {
+      editForm.reset();
+      priceField.input.disabled = freeCheckbox.input.checked;
+      videosField.input.disabled = true;
+      editForm.classList.add('hidden');
+    });
+    editForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const formData = new FormData(editForm);
+      const isFree = freeCheckbox.input.checked;
+      const price = isFree ? 0 : Number(formData.get('price'));
+      const rating = Number(formData.get('rating'));
+      const lessonsCount = Number(formData.get('lessons_count'));
+      const titleValue = String(formData.get('title') || '').trim();
+      const categoryValue = String(formData.get('category') || '').trim();
+      let thumbnailUrl;
+      let youtubeContent;
+      const replaceVideos = replaceVideosCheckbox.input.checked;
+
+      if (!titleValue || !categoryValue || !Number.isFinite(price) || price < 0 ||
+          (!isFree && price === 0) ||
+          !Number.isFinite(rating) || rating < 0 || rating > 5 ||
+          !Number.isSafeInteger(lessonsCount) || lessonsCount < 0) {
+        showMessage(courseMessage, 'راجع الاسم والمجال والسعر والتقييم وعدد الدروس.', 'error');
+        return;
+      }
+      if (replaceVideos && !lessonsLoaded) {
+        showMessage(courseMessage, 'تعذر تحميل الفيديوهات الحالية؛ حدّث الصفحة ثم حاول مرة أخرى.', 'error');
+        return;
+      }
+
+      try {
+        thumbnailUrl = getCourseThumbnailUrl(String(formData.get('thumbnail_url') || ''));
+        if (replaceVideos) {
+          const videoInput = String(formData.get('videos') || '').trim();
+          youtubeContent = videoInput
+            ? parseYouTubeVideos(videoInput)
+            : { playlistId: null, videos: [] };
+          if (youtubeContent.videos.some((lesson) => !lesson.description)) {
+            throw new Error('أضف وصفاً لكل درس بصيغة: عنوان الدرس | وصف الدرس | رابط الفيديو.');
+          }
+        }
+      } catch (error) {
+        showMessage(courseMessage, error.message || 'راجع روابط الفيديوهات وصورة الغلاف.', 'error');
+        return;
+      }
+
+      saveButton.disabled = true;
+      cancelButton.disabled = true;
+      saveButton.textContent = 'جاري الحفظ...';
+      editButton.disabled = true;
+      showMessage(courseMessage, '');
+      let videosReplaced = false;
+
+      try {
+        if (replaceVideos) {
+          const { error: deleteLessonsError } = await window.supabaseClient
+            .from('course_lessons')
+            .delete()
+            .eq('course_id', course.id);
+          if (deleteLessonsError) throw deleteLessonsError;
+
+          if (youtubeContent.videos.length) {
+            const { error: insertLessonsError } = await window.supabaseClient
+              .from('course_lessons')
+              .insert(youtubeContent.videos.map((lesson) => ({
+                ...lesson,
+                course_id: course.id
+              })));
+            if (insertLessonsError) {
+              const { error: restoreError } = existingLessons.length
+                ? await window.supabaseClient
+                  .from('course_lessons')
+                  .insert(existingLessons.map((lesson) => ({
+                    ...lesson,
+                    course_id: course.id
+                  })))
+                : { error: null };
+              if (restoreError) {
+                console.error('MMETECK: تعذر استعادة فيديوهات الدورة بعد فشل الحفظ', restoreError);
+                throw new Error('تعذر حفظ الفيديوهات ولم تنجح استعادة النسخة السابقة. راجع محتوى الدورة.');
+              }
+              throw insertLessonsError;
+            }
+          }
+          videosReplaced = true;
+        }
+
+        const { data, error } = await window.supabaseClient
           .from('courses')
-          .update({ price, is_free: isFree })
+          .update({
+            title: titleValue,
+            category: categoryValue,
+            description: String(formData.get('description') || '').trim(),
+            price,
+            is_free: isFree,
+            is_published: publishedCheckbox.input.checked,
+            thumbnail_url: thumbnailUrl,
+            rating,
+            lessons_count: lessonsCount,
+            level: String(formData.get('level') || '').trim() || 'كل المستويات',
+            ...(replaceVideos ? { youtube_playlist_id: youtubeContent.playlistId } : {})
+          })
           .eq('id', course.id)
           .select('id')
           .maybeSingle();
         if (error) throw error;
-        if (!data) throw new Error('لم يتم تحديث سعر الدورة.');
+        if (!data) throw new Error('لم يتم تحديث بيانات الدورة.');
       } catch (error) {
-        console.error('MMETECK: تعذر تحديث سعر الدورة', error);
-        showMessage(courseMessage, 'تعذر تحديث سعر الدورة. حاول مرة أخرى.', 'error');
-        savePriceButton.disabled = false;
-        cancelPriceButton.disabled = false;
-        savePriceButton.textContent = 'حفظ السعر';
+        console.error('MMETECK: تعذر تحديث بيانات الدورة', error);
+        let errorMessage = error.message || 'تعذر تحديث بيانات الدورة. حاول مرة أخرى.';
+        if (videosReplaced) {
+          const { error: deleteCurrentError } = await window.supabaseClient
+            .from('course_lessons')
+            .delete()
+            .eq('course_id', course.id);
+          const { error: restoreError } = deleteCurrentError || !existingLessons.length
+            ? { error: deleteCurrentError }
+            : await window.supabaseClient
+              .from('course_lessons')
+              .insert(existingLessons.map((lesson) => ({
+                ...lesson,
+                course_id: course.id
+              })));
+          if (deleteCurrentError || restoreError) {
+            console.error('MMETECK: تعذر استعادة فيديوهات الدورة بعد فشل تحديث البيانات', deleteCurrentError || restoreError);
+            errorMessage = 'تعذر تحديث البيانات ولم تنجح استعادة الفيديوهات السابقة. راجع محتوى الدورة.';
+          }
+        }
+        showMessage(courseMessage, errorMessage, 'error');
+        saveButton.disabled = false;
+        cancelButton.disabled = false;
+        saveButton.textContent = 'حفظ البيانات';
+        editButton.disabled = false;
         return;
       }
 
-      showMessage(
-        courseMessage,
-        isFree ? `تم جعل دورة "${course.title}" مجانية.` : `تم تحديث سعر دورة "${course.title}".`,
-        'success'
-      );
+      showMessage(courseMessage, `تم تحديث بيانات دورة "${titleValue}".`, 'success');
       await loadAdminDashboardData().catch((refreshError) => {
-        console.error('MMETECK: تعذر تحديث قائمة الدورات بعد تعديل السعر', refreshError);
-        showMessage(courseMessage, 'تم تحديث السعر، لكن تعذر تحديث القائمة. حدّث الصفحة.', 'error');
+        console.error('MMETECK: تعذر تحديث قائمة الدورات بعد تعديل البيانات', refreshError);
+        showMessage(courseMessage, 'تم تحديث الدورة، لكن تعذر تحديث القائمة. حدّث الصفحة.', 'error');
       });
     });
 
@@ -292,11 +516,174 @@ function renderCourses(courses) {
       });
     });
 
+    const addLessonButton = document.createElement('button');
+    addLessonButton.type = 'button';
+    addLessonButton.className = 'btn-outline admin-action';
+    addLessonButton.textContent = 'إضافة درس';
+
+    const addLessonForm = document.createElement('form');
+    addLessonForm.className = 'admin-course-add-lesson-form hidden';
+    const newLessonTitleField = createEditField(
+      course.id,
+      'new_lesson_title',
+      'اسم الدرس',
+      'text',
+      '',
+      { maxLength: 200, required: true }
+    );
+    const newLessonDescriptionField = createEditField(
+      course.id,
+      'new_lesson_description',
+      'وصف الدرس',
+      'textarea',
+      '',
+      { maxLength: 2000, rows: 3, required: true }
+    );
+    const newLessonUrlField = createEditField(
+      course.id,
+      'new_lesson_url',
+      'رابط فيديو YouTube',
+      'url',
+      '',
+      { required: true }
+    );
+    const addLessonSaveButton = document.createElement('button');
+    addLessonSaveButton.type = 'submit';
+    addLessonSaveButton.className = 'btn-primary admin-action';
+    addLessonSaveButton.textContent = 'حفظ الدرس';
+    const addLessonCancelButton = document.createElement('button');
+    addLessonCancelButton.type = 'button';
+    addLessonCancelButton.className = 'btn-outline admin-action';
+    addLessonCancelButton.textContent = 'إلغاء';
+    const addLessonActions = document.createElement('div');
+    addLessonActions.className = 'admin-course-actions';
+    addLessonActions.append(addLessonSaveButton, addLessonCancelButton);
+    addLessonForm.append(
+      newLessonTitleField.field,
+      newLessonDescriptionField.field,
+      newLessonUrlField.field,
+      addLessonActions
+    );
+
+    addLessonButton.addEventListener('click', () => {
+      addLessonForm.classList.toggle('hidden');
+      if (!addLessonForm.classList.contains('hidden')) {
+        newLessonTitleField.input.focus();
+      }
+    });
+    addLessonCancelButton.addEventListener('click', () => {
+      addLessonForm.reset();
+      addLessonForm.classList.add('hidden');
+    });
+    addLessonForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const lessonTitle = newLessonTitleField.input.value.trim();
+      const lessonDescription = newLessonDescriptionField.input.value
+        .trim()
+        .replace(/\s*\r?\n\s*/g, ' ');
+      let parsedVideo;
+      try {
+        const parsed = parseYouTubeVideos(
+          `${lessonTitle} | ${lessonDescription} | ${newLessonUrlField.input.value.trim()}`
+        );
+        if (parsed.playlistId || parsed.videos.length !== 1) {
+          throw new Error('أدخل رابط فيديو واحداً، وليس رابط قائمة تشغيل.');
+        }
+        parsedVideo = parsed.videos[0];
+      } catch (error) {
+        showMessage(courseMessage, error.message || 'راجع عنوان الدرس ورابط الفيديو.', 'error');
+        return;
+      }
+
+      addLessonSaveButton.disabled = true;
+      addLessonCancelButton.disabled = true;
+      addLessonSaveButton.textContent = 'جاري الحفظ...';
+      showMessage(courseMessage, '');
+      let insertedLessonId = null;
+      try {
+        const [currentCourseResult, lastLessonResult] = await Promise.all([
+          window.supabaseClient.from('courses')
+            .select('lessons_count')
+            .eq('id', course.id)
+            .maybeSingle(),
+          window.supabaseClient.from('course_lessons')
+            .select('position')
+            .eq('course_id', course.id)
+            .order('position', { ascending: false })
+            .limit(1)
+            .maybeSingle()
+        ]);
+        if (currentCourseResult.error) throw currentCourseResult.error;
+        if (lastLessonResult.error) throw lastLessonResult.error;
+        if (!currentCourseResult.data) throw new Error('الدورة غير موجودة.');
+
+        const currentCount = Number(currentCourseResult.data.lessons_count || 0);
+        const nextCount = currentCount + 1;
+        const nextPosition = Number(lastLessonResult.data?.position || 0) + 1;
+        if (!Number.isSafeInteger(nextCount) || nextCount > 2147483647 ||
+            !Number.isSafeInteger(nextPosition) || nextPosition > 2147483647) {
+          throw new Error('وصل عدد الدروس إلى الحد الأقصى المسموح.');
+        }
+
+        const { data: insertedLesson, error: insertError } = await window.supabaseClient
+          .from('course_lessons')
+          .insert({
+            course_id: course.id,
+            title: lessonTitle,
+            description: lessonDescription,
+            youtube_video_id: parsedVideo.youtube_video_id,
+            position: nextPosition
+          })
+          .select('id')
+          .single();
+        if (insertError) throw insertError;
+        insertedLessonId = insertedLesson.id;
+
+        const { data: updatedCourse, error: updateError } = await window.supabaseClient
+          .from('courses')
+          .update({ lessons_count: nextCount })
+          .eq('id', course.id)
+          .eq('lessons_count', currentCount)
+          .select('id')
+          .maybeSingle();
+        if (updateError || !updatedCourse) {
+          const { error: rollbackError } = await window.supabaseClient
+            .from('course_lessons')
+            .delete()
+            .eq('id', insertedLessonId);
+          if (rollbackError) {
+            console.error('MMETECK: تعذر إلغاء الدرس بعد فشل تحديث عدد الدروس', rollbackError);
+            throw new Error('تعذر تحديث عدد الدروس، ولم تنجح إزالة الدرس المضاف. راجع محتوى الدورة.');
+          }
+          throw updateError || new Error('تعذر تحديث عدد الدروس.');
+        }
+
+        showMessage(courseMessage, `تمت إضافة "${lessonTitle}" إلى دورة "${course.title}". يمكنك إضافة درس آخر الآن.`, 'success');
+        addLessonForm.reset();
+        newLessonTitleField.input.focus();
+      } catch (error) {
+        console.error('MMETECK: تعذر إضافة درس للدورة', error);
+        showMessage(courseMessage, error.message || 'تعذر إضافة الدرس. حاول مرة أخرى.', 'error');
+      } finally {
+        addLessonSaveButton.disabled = false;
+        addLessonCancelButton.disabled = false;
+        addLessonSaveButton.textContent = 'حفظ الدرس';
+      }
+    });
+
     const courseActions = document.createElement('div');
     courseActions.className = 'admin-course-actions';
-    courseActions.append(publishButton, deleteButton);
+    courseActions.append(editButton, addLessonButton, publishButton, deleteButton);
 
-    item.append(title, category, status, priceInfo, editPriceButton, priceForm, courseActions);
+    item.append(
+      title,
+      category,
+      status,
+      priceInfo,
+      courseActions,
+      editForm,
+      addLessonForm
+    );
     coursesList.append(item);
   });
 }
@@ -309,9 +696,17 @@ function parseYouTubeVideos(input) {
   let playlistId = null;
   const videos = [];
   entries.forEach((entry) => {
-    const separatorIndex = entry.indexOf('|');
-    const title = separatorIndex >= 0 ? entry.slice(0, separatorIndex).trim() : '';
-    const rawUrl = separatorIndex >= 0 ? entry.slice(separatorIndex + 1).trim() : entry;
+    const parts = entry.split('|').map((part) => part.trim());
+    const title = parts.length >= 2 ? parts[0] : '';
+    const description = parts.length >= 3 ? parts.slice(1, -1).join(' | ').trim() : '';
+    const rawUrl = parts.length >= 3
+      ? parts[parts.length - 1]
+      : parts.length === 2
+      ? parts[1]
+      : entry;
+    if (description.length > 2000) {
+      throw new Error('وصف الدرس يجب ألا يتجاوز 2000 حرف.');
+    }
     let url;
     try {
       url = new URL(rawUrl);
@@ -328,17 +723,6 @@ function parseYouTubeVideos(input) {
     }
 
     const listId = url.searchParams.get('list');
-    if (listId) {
-      if (!/^[A-Za-z0-9_-]{2,100}$/.test(listId)) {
-        throw new Error('رابط قائمة التشغيل غير صحيح.');
-      }
-      if (playlistId && playlistId !== listId) {
-        throw new Error('أضف قائمة تشغيل واحدة فقط لكل دورة.');
-      }
-      playlistId = listId;
-      return;
-    }
-
     let videoId = '';
     if (url.hostname.toLowerCase().endsWith('youtu.be')) {
       videoId = url.pathname.split('/').filter(Boolean)[0] || '';
@@ -349,15 +733,27 @@ function parseYouTubeVideos(input) {
         if (['embed', 'shorts', 'live'].includes(parts[0])) videoId = parts[1] || '';
       }
     }
-    if (!/^[A-Za-z0-9_-]{11}$/.test(videoId)) {
+    if (/^[A-Za-z0-9_-]{11}$/.test(videoId)) {
+      videos.push({
+        title: (title || `الدرس ${videos.length + 1}`).slice(0, 200),
+        description,
+        youtube_video_id: videoId,
+        position: videos.length + 1
+      });
+      if (videos.length > 100) throw new Error('الحد الأقصى 100 فيديو منفرد لكل دورة.');
+      return;
+    }
+
+    if (!listId) {
       throw new Error(`تعذر استخراج معرّف فيديو YouTube من الرابط: ${rawUrl}`);
     }
-    videos.push({
-      title: (title || `الدرس ${videos.length + 1}`).slice(0, 200),
-      youtube_video_id: videoId,
-      position: videos.length + 1
-    });
-    if (videos.length > 100) throw new Error('الحد الأقصى 100 فيديو منفرد لكل دورة.');
+    if (!/^[A-Za-z0-9_-]{2,100}$/.test(listId)) {
+      throw new Error('رابط قائمة التشغيل غير صحيح.');
+    }
+    if (playlistId && playlistId !== listId) {
+      throw new Error('أضف قائمة تشغيل واحدة فقط لكل دورة.');
+    }
+    playlistId = listId;
   });
 
   if (!videos.length && !playlistId) {
@@ -401,6 +797,9 @@ async function createCourse(event) {
   let lessonsCount;
   try {
     youtubeContent = parseYouTubeVideos(String(formData.get('videos') || ''));
+    if (youtubeContent.videos.some((lesson) => !lesson.description)) {
+      throw new Error('أضف وصفاً لكل درس بصيغة: عنوان الدرس | وصف الدرس | رابط الفيديو.');
+    }
     thumbnailUrl = getCourseThumbnailUrl(String(formData.get('thumbnail_url') || ''));
     lessonsCount = enteredLessonCount
       ? Number(enteredLessonCount)
@@ -549,7 +948,7 @@ async function loadAdminDashboardData() {
     window.supabaseClient.from('courses').select('id', { count: 'exact', head: true })
       .eq('is_published', true),
     window.supabaseClient.from('courses')
-      .select('id,title,category,is_published,price,is_free')
+      .select('id,title,category,description,is_published,price,is_free,thumbnail_url,rating,lessons_count,level,youtube_playlist_id')
       .order('created_at', { ascending: false }),
     window.supabaseClient.rpc('list_admins'),
     window.supabaseClient.rpc('list_admin_users')

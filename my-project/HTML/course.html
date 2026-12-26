@@ -49,11 +49,24 @@
   </article>
   <section id="courseContent" class="course-video-content" aria-labelledby="courseContentTitle" hidden>
     <h2 id="courseContentTitle">فيديوهات الدورة</h2>
+    <div id="courseAccessGate" class="course-access-gate" role="status" hidden>
+      <p id="courseAccessMessage">سجّل دخولك لمشاهدة محاضرات الدورة.</p>
+      <a id="courseAccessLogin" class="btn-primary" href="login.html">تسجيل الدخول للمتابعة</a>
+    </div>
     <div id="coursePlaylist"></div>
     <div id="courseLessonPlayer" class="course-player-wrap" hidden>
-      <iframe id="courseVideoPlayer" title="مشغل فيديو الدورة"
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-        referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+      <div class="course-embed-wrap">
+        <iframe id="courseVideoPlayer" title="مشغل فيديو الدورة"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          referrerpolicy="origin-when-cross-origin" allowfullscreen></iframe>
+        <div class="course-brand-overlay" aria-hidden="true">
+          <img src="../IMGS/1d99596d-9741-4450-a28f-26af4f25e69e.jpg" alt="">
+        </div>
+        <div class="course-youtube-mask" aria-hidden="true"></div>
+      </div>
+      <button id="courseSimplePlayButton" class="course-simple-play-button" type="button">
+        تشغيل الفيديو
+      </button>
     </div>
     <ol id="courseLessonList" class="course-lesson-list"></ol>
   </section>

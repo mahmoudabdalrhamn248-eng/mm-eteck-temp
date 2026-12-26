@@ -6,6 +6,43 @@ const courseImages = [
   'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1000&q=80'
 ];
 
+function getYouTubeEmbedUrl(value) {
+  const trimmed = String(value || '').trim();
+  if (/^[A-Za-z0-9_-]{11}$/.test(trimmed)) {
+    return `https://www.youtube.com/embed/${trimmed}?rel=0`;
+  }
+  try {
+    const url = new URL(trimmed);
+    if (url.hostname === 'youtu.be') {
+      const videoId = url.pathname.split('/').filter(Boolean)[0];
+      if (/^[A-Za-z0-9_-]{11}$/.test(videoId)) {
+        return `https://www.youtube.com/embed/${videoId}?rel=0`;
+      }
+    }
+    if (['youtube.com', 'www.youtube.com', 'm.youtube.com'].includes(url.hostname)) {
+      const videoId = url.searchParams.get('v') ||
+        url.pathname.match(/\/(?:embed|shorts|live)\/([A-Za-z0-9_-]{11})/)?.[1];
+      if (/^[A-Za-z0-9_-]{11}$/.test(videoId)) {
+        return `https://www.youtube.com/embed/${videoId}?rel=0`;
+      }
+    }
+  } catch {
+    return '';
+  }
+  return '';
+}
+
+async function setYouTubeVideo(videoUrl, title) {
+  const playerWrap = document.getElementById('courseLessonPlayer');
+  playerWrap.hidden = false;
+  const player = document.getElementById('courseVideoPlayer');
+  const embedUrl = getYouTubeEmbedUrl(videoUrl);
+  if (!embedUrl) return;
+  player.title = title;
+  player.src = `${embedUrl}&controls=1&playsinline=1`;
+  playerWrap.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
 window.setupUserSessionControls({
   loginLinks: [document.getElementById('courseLoginLink')],
   logoutButton: document.getElementById('courseLogoutBtn'),
@@ -59,9 +96,11 @@ function renderCourse(course) {
   document.getElementById('courseDetails').hidden = false;
 }
 
-function renderCourseContent(course, lessons) {
+async function renderCourseContent(course, lessons, authenticatedUser) {
   const content = document.getElementById('courseContent');
   const playlist = document.getElementById('coursePlaylist');
+  const accessGate = document.getElementById('courseAccessGate');
+  const accessLogin = document.getElementById('courseAccessLogin');
   const playerWrap = document.getElementById('courseLessonPlayer');
   const player = document.getElementById('courseVideoPlayer');
   const lessonList = document.getElementById('courseLessonList');
@@ -70,41 +109,74 @@ function renderCourseContent(course, lessons) {
   lessonList.replaceChildren();
   player.removeAttribute('src');
   playerWrap.hidden = true;
+  accessGate.hidden = true;
 
-  if (course.youtube_playlist_id) {
-    const playlistFrame = document.createElement('iframe');
-    playlistFrame.src =
-      `https://www.youtube-nocookie.com/embed/videoseries?list=${encodeURIComponent(course.youtube_playlist_id)}`;
-    playlistFrame.title = `قائمة تشغيل ${course.title}`;
-    playlistFrame.allow =
-      'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
-    playlistFrame.referrerPolicy = 'strict-origin-when-cross-origin';
-    playlistFrame.allowFullscreen = true;
-    playlistFrame.loading = 'lazy';
-    playlist.append(playlistFrame);
+  const validLessons = lessons.filter((lesson) =>
+    getYouTubeEmbedUrl(lesson.youtube_url || lesson.youtube_video_id)
+  );
+  const hasContent = Boolean(
+    course.youtube_playlist_id || Number(course.lessons_count) > 0 || validLessons.length
+  );
+  content.hidden = true;
+  if (!hasContent) return;
+
+  const loginUrl = new URL('login.html', window.location.href);
+  loginUrl.searchParams.set(
+    'returnTo',
+    `${window.location.pathname}${window.location.search}`
+  );
+  accessLogin.href = `${loginUrl.pathname}${loginUrl.search}`;
+  startAction.href = accessLogin.href;
+  startAction.textContent = 'سجّل دخولك لمشاهدة المحاضرات';
+  startAction.onclick = null;
+
+  if (!window.supabaseClient || !window.getCurrentUser) return;
+
+  try {
+    const user = authenticatedUser === undefined
+      ? await window.getCurrentUser()
+      : authenticatedUser;
+    if (!user) return;
+
+    content.hidden = false;
+    renderAuthorizedCourseLessons();
+  } catch (error) {
+    console.error('MMETECK: تعذر التحقق من تسجيل الدخول لمشاهدة المحاضرات', error);
   }
 
+  function renderAuthorizedCourseLessons() {
   lessons.forEach((lesson) => {
-    if (!/^[A-Za-z0-9_-]{11}$/.test(lesson.youtube_video_id)) return;
+    const youtubeUrl = lesson.youtube_url || lesson.youtube_video_id;
+    if (!getYouTubeEmbedUrl(youtubeUrl)) return;
     const item = document.createElement('li');
     const button = document.createElement('button');
     button.type = 'button';
     button.textContent = lesson.title;
     button.addEventListener('click', () => {
-      player.src =
-        `https://www.youtube-nocookie.com/embed/${encodeURIComponent(lesson.youtube_video_id)}`;
-      player.title = lesson.title;
-      playerWrap.hidden = false;
+      setYouTubeVideo(youtubeUrl, lesson.title);
+      lessonList.querySelectorAll('button').forEach((candidate) => {
+        candidate.removeAttribute('aria-current');
+      });
+      button.setAttribute('aria-current', 'true');
     });
     item.append(button);
+    if (lesson.description?.trim()) {
+      const description = document.createElement('p');
+      description.className = 'course-lesson-description';
+      description.textContent = lesson.description;
+      item.append(description);
+    }
     lessonList.append(item);
   });
 
-  const hasContent = Boolean(course.youtube_playlist_id || lessonList.childElementCount);
-  content.hidden = !hasContent;
-  if (hasContent) {
     startAction.href = '#courseContent';
     startAction.textContent = 'شاهد فيديوهات الدورة';
+    startAction.onclick = (event) => {
+      event.preventDefault();
+      content.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const firstLessonButton = lessonList.querySelector('button');
+      if (firstLessonButton) firstLessonButton.click();
+    };
   }
 }
 
@@ -115,11 +187,16 @@ async function loadCourse() {
     return;
   }
 
-  if (!window.supabaseClient) {
+  function renderDemoCourseIfAvailable() {
     const course = demoCourses.find(item => item.id === courseId);
-    if (course) {
-      renderCourse(course);
-    } else {
+    if (!course) return false;
+    renderCourse(course);
+    renderCourseContent(course, []);
+    return true;
+  }
+
+  if (!window.supabaseClient) {
+    if (!renderDemoCourseIfAvailable()) {
       showCourseError('الدورة غير موجودة. ارجع لقائمة الدورات واختر دورة أخرى.');
     }
     return;
@@ -135,29 +212,55 @@ async function loadCourse() {
 
     if (error) {
       console.error('MMETECK: تعذر تحميل تفاصيل الدورة', error);
-      showCourseError('تعذر تحميل تفاصيل الدورة. حاول تحديث الصفحة.');
+      if (!renderDemoCourseIfAvailable()) {
+        showCourseError('تعذر تحميل تفاصيل الدورة. حاول تحديث الصفحة.');
+      }
       return;
     }
     if (!data) {
-      showCourseError('الدورة غير موجودة أو غير منشورة.');
+      if (!renderDemoCourseIfAvailable()) {
+        showCourseError('الدورة غير موجودة أو غير منشورة.');
+      }
       return;
     }
+    renderCourse(data);
+    const user = await window.getCurrentUser();
+    if (!user) {
+      await renderCourseContent(data, [], user);
+      return;
+    }
+
     const { data: lessons, error: lessonsError } = await window.supabaseClient
       .from('course_lessons')
-      .select('title,youtube_video_id,position')
+      .select('title,description,youtube_video_id,position')
       .eq('course_id', data.id)
       .order('position', { ascending: true });
     if (lessonsError) {
       console.error('MMETECK: تعذر تحميل فيديوهات الدورة', lessonsError);
-      showCourseError('تعذر تحميل فيديوهات الدورة. تأكد من إعداد محتوى الدورات ثم حاول مرة أخرى.');
+      if (!renderDemoCourseIfAvailable()) {
+        showCourseError('تعذر تحميل فيديوهات الدورة. تأكد من إعداد محتوى الدورات ثم حاول مرة أخرى.');
+      }
       return;
     }
-    renderCourse(data);
-    renderCourseContent(data, lessons || []);
+    if (lessons?.length) {
+      await renderCourseContent(data, lessons, user);
+    } else {
+      await renderCourseContent(data, [], user);
+    }
   } catch (error) {
     console.error('MMETECK: تعذر الاتصال لتحميل تفاصيل الدورة', error);
-    showCourseError('تعذر الاتصال لتحميل تفاصيل الدورة. تحقق من الإنترنت وحاول مرة أخرى.');
+    if (!renderDemoCourseIfAvailable()) {
+      showCourseError('تعذر الاتصال لتحميل تفاصيل الدورة. تحقق من الإنترنت وحاول مرة أخرى.');
+    }
   }
 }
 
 loadCourse();
+
+document.getElementById('courseSimplePlayButton').addEventListener('click', () => {
+  const player = document.getElementById('courseVideoPlayer');
+  if (!player.src) return;
+  const separator = player.src.includes('?') ? '&' : '?';
+  player.src =
+    `${player.src}${separator}autoplay=1&mute=1`;
+});

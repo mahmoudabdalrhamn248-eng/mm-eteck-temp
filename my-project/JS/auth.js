@@ -99,7 +99,26 @@ function isBannedAuthError(error) {
 // بعد الدخول: الأدمن يروح الداش بورد، والطالب يروح الصفحة الرئيسية
 async function redirectAfterLogin() {
   const admin = await window.isAdmin();
-  window.location.href = admin ? 'dashboard.html' : 'index.html';
+  if (admin) {
+    window.location.href = 'dashboard.html';
+    return;
+  }
+
+  const returnTo = new URLSearchParams(window.location.search).get('returnTo');
+  if (returnTo) {
+    try {
+      const destination = new URL(returnTo, window.location.origin);
+      const loginPath = new URL('login.html', window.location.href).pathname;
+      if (destination.origin === window.location.origin && destination.pathname !== loginPath) {
+        window.location.href = `${destination.pathname}${destination.search}${destination.hash}`;
+        return;
+      }
+    } catch (error) {
+      console.error('MMETECK: رابط العودة بعد تسجيل الدخول غير صالح', error);
+    }
+  }
+
+  window.location.href = 'index.html';
 }
 
 // لو المستخدم مسجل دخوله أصلاً، ميدخلش صفحة الدخول تاني
