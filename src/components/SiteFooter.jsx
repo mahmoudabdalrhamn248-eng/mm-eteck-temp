@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { supabase } from '../lib/supabase';
+import { appUrl } from '../lib/urls';
 
 export default function SiteFooter() {
   const [message, setMessage] = useState('');
@@ -21,15 +22,15 @@ export default function SiteFooter() {
         </div>
         <div>
           <h4>المنصة</h4>
-          <a href="/#categories">الأقسام</a>
-          <a href="/#courses">الدورات</a>
-          <a href="/#pricing">الأسعار</a>
+          <a href={appUrl('/#categories')}>الأقسام</a>
+          <a href={appUrl('/#courses')}>الدورات</a>
+          <a href={appUrl('/#pricing')}>الأسعار</a>
         </div>
         <div>
           <h4>الدعم</h4>
-          <a href="/#faq">الأسئلة الشائعة</a>
-          <a href="#">تواصل معنا</a>
-          <a href="#">سياسة الاسترجاع</a>
+          <a href={appUrl('/#faq')}>الأسئلة الشائعة</a>
+          <a href={appUrl('/#footer')}>تواصل معنا</a>
+          <a href={appUrl('/#faq')}>سياسة الاسترجاع</a>
         </div>
         <div>
           <h4>النشرة البريدية</h4>

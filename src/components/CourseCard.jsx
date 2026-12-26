@@ -1,14 +1,9 @@
 import { Link } from 'react-router-dom';
-
-const COURSE_IMAGES = [
-  'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=800&q=80',
-  'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=800&q=80',
-  'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=800&q=80'
-];
+import { getCourseImage, handleCourseImageError } from '../lib/course-images';
 
 export default function CourseCard({ course, index = 0 }) {
   const free = course.is_free || Number(course.price) === 0;
-  const image = course.thumbnail_url || COURSE_IMAGES[index % COURSE_IMAGES.length];
+  const image = getCourseImage(course, index);
   const lessonLabel = Number(course.lessons_count) > 0
     ? `${course.lessons_count} درس`
     : '0 درس';
@@ -16,7 +11,7 @@ export default function CourseCard({ course, index = 0 }) {
   return (
     <article className="course">
       <div className="course-img">
-        <img src={image} alt={course.title} loading="lazy" />
+        <img src={image} alt={course.title} loading="lazy" onError={handleCourseImageError} />
         <span className={`course-badge ${free ? 'free' : 'paid'}`}>
           {free ? 'مجاني' : 'مدفوع'}
         </span>

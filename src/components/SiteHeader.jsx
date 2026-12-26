@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getCurrentUser, isAdmin, supabase } from '../lib/supabase';
+import { appUrl } from '../lib/urls';
 
 export default function SiteHeader({ admin = false }) {
   const [user, setUser] = useState(null);
@@ -22,8 +23,12 @@ export default function SiteHeader({ admin = false }) {
   }, []);
 
   async function logout() {
-    await supabase.auth.signOut();
-    window.location.href = '/login';
+    const { error } = await supabase.auth.signOut();
+    if (error) {
+      console.error(error);
+      return;
+    }
+    window.location.href = appUrl('/login');
   }
 
   return (
@@ -35,10 +40,10 @@ export default function SiteHeader({ admin = false }) {
         {!admin && (
           <nav className={`nav ${menuOpen ? 'open' : ''}`} id="nav">
             <Link to="/" className="active">الرئيسية</Link>
-            <a href="/#categories" onClick={() => setMenuOpen(false)}>الأقسام</a>
-            <a href="/#courses" onClick={() => setMenuOpen(false)}>الدورات</a>
-            <a href="/#pricing" onClick={() => setMenuOpen(false)}>الأسعار</a>
-            <a href="/#faq" onClick={() => setMenuOpen(false)}>الأسئلة الشائعة</a>
+            <a href={appUrl('/#categories')} onClick={() => setMenuOpen(false)}>الأقسام</a>
+            <a href={appUrl('/#courses')} onClick={() => setMenuOpen(false)}>الدورات</a>
+            <a href={appUrl('/#pricing')} onClick={() => setMenuOpen(false)}>الأسعار</a>
+            <a href={appUrl('/#faq')} onClick={() => setMenuOpen(false)}>الأسئلة الشائعة</a>
             {adminUser && <Link to="/dashboard">لوحة الإدارة</Link>}
           </nav>
         )}

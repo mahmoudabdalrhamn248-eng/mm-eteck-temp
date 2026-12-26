@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import SiteHeader from '../components/SiteHeader';
 import ThemeToggle from '../components/ThemeToggle';
 import { getCurrentUser, supabase } from '../lib/supabase';
+import { getCourseImage, handleCourseImageError } from '../lib/course-images';
 
 function videoId(value) {
   const text = String(value || '').trim();
@@ -101,7 +102,12 @@ export default function CoursePage() {
         <p className="course-breadcrumb"><Link to="/#courses">الدورات</Link> / {course.title}</p>
         <article className="course-detail-card">
           <div className="course-detail-image-wrap">
-            <img className="course-detail-image" src={course.thumbnail_url || ''} alt={course.title} />
+            <img
+              className="course-detail-image"
+              src={getCourseImage(course)}
+              alt={course.title}
+              onError={handleCourseImageError}
+            />
           </div>
           <div className="course-detail-content">
             <span className="badge">{free ? 'دورة مجانية' : 'دورة مدفوعة'}</span>

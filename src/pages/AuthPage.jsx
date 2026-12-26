@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import ThemeToggle from '../components/ThemeToggle';
 import { getCurrentUser, isAdmin, supabase } from '../lib/supabase';
+import { appUrl } from '../lib/urls';
 
 export default function AuthPage() {
   const [params] = useSearchParams();
@@ -22,15 +23,15 @@ export default function AuthPage() {
 
   async function redirectAfterLogin() {
     if (await isAdmin()) {
-      window.location.href = '/dashboard';
+      window.location.href = appUrl('/dashboard');
       return;
     }
     const returnTo = params.get('returnTo');
     if (returnTo && returnTo.startsWith('/')) {
-      window.location.href = returnTo;
+      window.location.href = appUrl(returnTo);
       return;
     }
-    window.location.href = '/';
+    window.location.href = appUrl('/');
   }
 
   async function submit(event) {
@@ -78,7 +79,7 @@ export default function AuthPage() {
     setMessage('');
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
-        redirectTo: `${window.location.origin}/reset-password`
+        redirectTo: `${window.location.origin}${appUrl('/reset-password')}`
       });
       if (error) throw error;
       setMessage('لو كان البريد مسجلاً، هيوصلك رابط استعادة.');
