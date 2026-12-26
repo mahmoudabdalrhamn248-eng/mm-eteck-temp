@@ -183,7 +183,6 @@ button{cursor:pointer;font-family:inherit}
 .dark-theme .cat,
 .dark-theme .course,
 .dark-theme .path,
-.dark-theme .instructor,
 .dark-theme .feature,
 .dark-theme .plan,
 .dark-theme .faq-item,
@@ -291,7 +290,7 @@ button{cursor:pointer;font-family:inherit}
 .title span{color:var(--blue)}
 .grid{display:grid;gap:22px}
 .cats{grid-template-columns:repeat(4,1fr)}
-.courses,.instructors,.features{grid-template-columns:repeat(3,1fr)}
+.courses,.features{grid-template-columns:repeat(3,1fr)}
 .pricing{grid-template-columns:repeat(3,1fr);align-items:stretch}
 .loading{text-align:center;color:var(--muted);grid-column:1/-1;padding:30px}
 
@@ -328,9 +327,9 @@ button{cursor:pointer;font-family:inherit}
 .price-old{color:#91a4bc;text-decoration:line-through;font-size:14px;margin-right:6px}
 
 /* المدربون والمميزات */
-.instructor,.feature{background:var(--surface);border:1px solid var(--border);
+.feature{background:var(--surface);border:1px solid var(--border);
   border-radius:var(--radius);padding:28px;transition:.2s}
-.instructor:hover,.feature:hover{box-shadow:var(--shadow);transform:translateY(-4px)}
+.feature:hover{box-shadow:var(--shadow);transform:translateY(-4px)}
 .feature h3{color:var(--navy);margin-bottom:10px}
 .feature p{color:var(--muted);line-height:1.85;font-size:15px}
 .category-path-card{background:var(--surface);border:1px solid var(--border);
@@ -356,13 +355,6 @@ button{cursor:pointer;font-family:inherit}
 .category-courses-section .title{margin-bottom:26px}
 .feature{text-align:center}
 .feature span{font-size:44px;display:block;margin-bottom:12px}
-.instructor{text-align:center}
-.instructor-avatar{width:104px;height:104px;border-radius:50%;display:grid;place-items:center;
-  background:var(--blue-soft);color:var(--blue);font-size:42px;margin:0 auto 14px}
-.instructor h3{color:var(--navy)}
-.instructor p{color:var(--muted);font-size:14px;line-height:1.8}
-.instructor-focus{display:block;color:var(--blue);font-size:13px;font-weight:800;margin-top:10px}
-
 /* الأسعار */
 .plan{background:var(--surface);border:2px solid var(--border);border-radius:20px;padding:34px;
   text-align:center;position:relative;display:flex;flex-direction:column;gap:16px}
@@ -404,7 +396,7 @@ footer p{line-height:1.9;font-size:15px}
 /* الموبايل */
 @media(max-width:992px){
   .cats{grid-template-columns:repeat(2,1fr)}
-  .courses,.instructors,.features,.pricing{grid-template-columns:repeat(2,1fr)}
+  .courses,.features,.pricing{grid-template-columns:repeat(2,1fr)}
   .hero-flex{grid-template-columns:1fr}
   .footer-grid{grid-template-columns:1fr 1fr}
   .plan.featured{transform:none}
@@ -428,7 +420,7 @@ footer p{line-height:1.9;font-size:15px}
   .hero{padding:42px 0}
   .hero h1{font-size:clamp(30px,8vw,34px)}
   .hero-flex{gap:28px}
-  .courses,.instructors,.features,.pricing{grid-template-columns:1fr}
+  .courses,.features,.pricing{grid-template-columns:1fr}
   .section{padding:52px 0}
   .hero-card{padding:26px 22px}
   .search input{min-width:0}

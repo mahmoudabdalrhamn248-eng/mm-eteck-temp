@@ -100,19 +100,6 @@ async function loadCategories() {
 }
 loadCategories();
 
-const instructors = [
-  { icon: '💻', name: 'فريق البرمجة', role: 'تطوير الويب وبناء المشاريع العملية' },
-  { icon: '🎨', name: 'فريق التصميم', role: 'تجربة المستخدم وتصميم الواجهات' },
-  { icon: '🤖', name: 'فريق الذكاء الاصطناعي', role: 'Python وتحليل البيانات وتطبيقات الذكاء الاصطناعي' }
-];
-$('#instructorsGrid').innerHTML = instructors.map(i => `
-  <div class="instructor">
-    <div class="instructor-avatar" aria-hidden="true">${i.icon}</div>
-    <h3>${esc(i.name)}</h3>
-    <p>${esc(i.role)}</p>
-    <span class="instructor-focus">مسارات عملية حسب المجال</span>
-  </div>`).join('');
-
 // الأسئلة الشائعة
 const faqs = [
   { q: 'هل فيه دورات مجانية فعلاً؟', a: 'أيوه، فيه دورات مجانية بالكامل وتقدر تبدأها بمجرد إنشاء حساب، من غير كارت.' },
