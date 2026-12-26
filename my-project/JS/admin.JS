@@ -15,6 +15,13 @@ const createCategoryBtn = document.getElementById('createCategoryBtn');
 const categoryMessage = document.getElementById('categoryMessage');
 const categoryListMessage = document.getElementById('categoryListMessage');
 const logoutBtn = document.getElementById('logoutBtn');
+const courseThumbnailBucket = 'course-thumbnails';
+const courseThumbnailMaxBytes = 5 * 1024 * 1024;
+const courseThumbnailExtensions = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp'
+};
 
 function showMessage(element, text, type = '') {
   element.textContent = text;
@@ -573,6 +580,17 @@ function renderCourses(courses) {
       'url',
       course.thumbnail_url
     );
+    const thumbnailFileField = createEditField(
+      course.id,
+      'thumbnail_file',
+      'أو ارفع صورة من الجهاز',
+      'file',
+      ''
+    );
+    thumbnailFileField.input.accept = 'image/jpeg,image/png,image/webp';
+    const thumbnailHelp = document.createElement('small');
+    thumbnailHelp.textContent = 'JPG أو PNG أو WebP، بحد أقصى 5 ميجابايت. الملف الجديد يستبدل الرابط.';
+    thumbnailFileField.field.append(thumbnailHelp);
     const lessonCountField = createEditField(
       course.id,
       'lessons_count',
@@ -614,6 +632,7 @@ function renderCourses(courses) {
       levelField.field,
       ratingField.field,
       thumbnailField.field,
+      thumbnailFileField.field,
       lessonCountField.field,
       publishedCheckbox.label,
       replaceVideosCheckbox.label,
@@ -690,6 +709,7 @@ function renderCourses(courses) {
       const titleValue = String(formData.get('title') || '').trim();
       const categoryValue = String(formData.get('category') || '').trim();
       let thumbnailUrl;
+      let thumbnailFile;
       let youtubeContent;
       const replaceVideos = replaceVideosCheckbox.input.checked;
 
@@ -706,7 +726,10 @@ function renderCourses(courses) {
       }
 
       try {
-        thumbnailUrl = getCourseThumbnailUrl(String(formData.get('thumbnail_url') || ''));
+        thumbnailFile = getCourseThumbnailFile(formData.get('thumbnail_file'));
+        thumbnailUrl = thumbnailFile
+          ? null
+          : getCourseThumbnailUrl(String(formData.get('thumbnail_url') || ''));
         if (replaceVideos) {
           const videoInput = String(formData.get('videos') || '').trim();
           youtubeContent = videoInput
@@ -727,8 +750,15 @@ function renderCourses(courses) {
       editButton.disabled = true;
       showMessage(courseMessage, '');
       let videosReplaced = false;
+      let uploadedThumbnailPath = null;
 
       try {
+        if (thumbnailFile) {
+          const uploadedThumbnail = await uploadCourseThumbnail(thumbnailFile);
+          thumbnailUrl = uploadedThumbnail.url;
+          uploadedThumbnailPath = uploadedThumbnail.path;
+        }
+
         if (replaceVideos) {
           const { error: deleteLessonsError } = await window.supabaseClient
             .from('course_lessons')
@@ -782,9 +812,18 @@ function renderCourses(courses) {
           .maybeSingle();
         if (error) throw error;
         if (!data) throw new Error('لم يتم تحديث بيانات الدورة.');
+        uploadedThumbnailPath = null;
       } catch (error) {
         console.error('MMETECK: تعذر تحديث بيانات الدورة', error);
         let errorMessage = error.message || 'تعذر تحديث بيانات الدورة. حاول مرة أخرى.';
+        if (uploadedThumbnailPath) {
+          try {
+            await removeCourseThumbnail(uploadedThumbnailPath);
+          } catch (cleanupError) {
+            console.error('MMETECK: تعذر تنظيف صورة الغلاف بعد فشل تحديث الدورة', cleanupError);
+            errorMessage = 'تعذر حفظ الدورة وتعذر تنظيف صورة الغلاف الجديدة. راجع التخزين قبل إعادة المحاولة.';
+          }
+        }
         if (videosReplaced) {
           const { error: deleteCurrentError } = await window.supabaseClient
             .from('course_lessons')
@@ -1114,6 +1153,53 @@ function getCourseThumbnailUrl(value) {
   return url.href;
 }
 
+function getCourseThumbnailFile(value) {
+  if (!(value instanceof File) || value.size === 0) return null;
+  if (!Object.prototype.hasOwnProperty.call(courseThumbnailExtensions, value.type)) {
+    throw new Error('صيغة الصورة غير مدعومة. استخدم JPG أو PNG أو WebP.');
+  }
+  if (value.size > courseThumbnailMaxBytes) {
+    throw new Error('حجم صورة الغلاف يجب ألا يتجاوز 5 ميجابايت.');
+  }
+  return value;
+}
+
+async function uploadCourseThumbnail(file) {
+  const extension = courseThumbnailExtensions[file.type];
+  const path = `${crypto.randomUUID()}.${extension}`;
+  const { error } = await window.supabaseClient.storage
+    .from(courseThumbnailBucket)
+    .upload(path, file, {
+      cacheControl: '3600',
+      contentType: file.type,
+      upsert: false
+    });
+  if (error) {
+    console.error('MMETECK: تعذر رفع صورة غلاف الدورة', error);
+    throw new Error('تعذر رفع صورة الغلاف. تحقق من اتصالك وصلاحيات التخزين وحاول مرة أخرى.');
+  }
+
+  const { data } = window.supabaseClient.storage
+    .from(courseThumbnailBucket)
+    .getPublicUrl(path);
+  if (!data?.publicUrl) {
+    try {
+      await removeCourseThumbnail(path);
+    } catch (cleanupError) {
+      console.error('MMETECK: تعذر تنظيف صورة الغلاف بعد فشل استخراج رابطها', cleanupError);
+    }
+    throw new Error('تم رفع الصورة لكن تعذر إنشاء رابطها. حاول مرة أخرى.');
+  }
+  return { path, url: data.publicUrl };
+}
+
+async function removeCourseThumbnail(path) {
+  const { error } = await window.supabaseClient.storage
+    .from(courseThumbnailBucket)
+    .remove([path]);
+  if (error) throw error;
+}
+
 async function createCourse(event) {
   event.preventDefault();
   if (!window.supabaseClient) {
@@ -1133,13 +1219,17 @@ async function createCourse(event) {
 
   let youtubeContent;
   let thumbnailUrl;
+  let thumbnailFile;
   let lessonsCount;
   try {
     youtubeContent = parseYouTubeVideos(String(formData.get('videos') || ''));
     if (youtubeContent.videos.some((lesson) => !lesson.description)) {
       throw new Error('أضف وصفاً لكل درس بصيغة: عنوان الدرس | وصف الدرس | رابط الفيديو.');
     }
-    thumbnailUrl = getCourseThumbnailUrl(String(formData.get('thumbnail_url') || ''));
+    thumbnailFile = getCourseThumbnailFile(formData.get('thumbnail_file'));
+    thumbnailUrl = thumbnailFile
+      ? null
+      : getCourseThumbnailUrl(String(formData.get('thumbnail_url') || ''));
     lessonsCount = enteredLessonCount
       ? Number(enteredLessonCount)
       : youtubeContent.videos.length;
@@ -1155,7 +1245,14 @@ async function createCourse(event) {
   createCourseBtn.textContent = 'جاري حفظ الدورة...';
   showMessage(createCourseMessage, '');
   let createdCourseId = null;
+  let uploadedThumbnailPath = null;
   try {
+    if (thumbnailFile) {
+      const uploadedThumbnail = await uploadCourseThumbnail(thumbnailFile);
+      thumbnailUrl = uploadedThumbnail.url;
+      uploadedThumbnailPath = uploadedThumbnail.path;
+    }
+
     const { data: course, error: courseError } = await window.supabaseClient
       .from('courses')
       .insert({
@@ -1208,9 +1305,22 @@ async function createCourse(event) {
     await loadAdminDashboardData();
   } catch (error) {
     console.error('MMETECK: تعذر إنشاء الدورة', error);
-    const message = createdCourseId
-      ? 'تم إنشاء الدورة، لكن تعذر تحديث قائمة الإدارة. حدّث الصفحة للتحقق منها.'
-      : 'تعذر إنشاء الدورة. تأكد من تشغيل ترحيل DATABASE/course-content.SQL ثم حاول مرة أخرى.';
+    let message;
+    if (thumbnailFile && !uploadedThumbnailPath && !createdCourseId) {
+      message = error.message || 'تعذر رفع صورة الغلاف. حاول مرة أخرى.';
+    } else if (createdCourseId) {
+      message = 'تم إنشاء الدورة، لكن تعذر تحديث قائمة الإدارة. حدّث الصفحة للتحقق منها.';
+    } else {
+      message = 'تعذر إنشاء الدورة. تأكد من إعداد ترحيلات قاعدة البيانات والتخزين ثم حاول مرة أخرى.';
+    }
+    if (uploadedThumbnailPath && !createdCourseId) {
+      try {
+        await removeCourseThumbnail(uploadedThumbnailPath);
+      } catch (cleanupError) {
+        console.error('MMETECK: تعذر تنظيف صورة الغلاف بعد فشل إنشاء الدورة', cleanupError);
+        message = 'تعذر إنشاء الدورة وتعذر تنظيف صورة الغلاف الجديدة. راجع التخزين قبل إعادة المحاولة.';
+      }
+    }
     showMessage(createCourseMessage, message, 'error');
   } finally {
     createCourseBtn.disabled = false;
