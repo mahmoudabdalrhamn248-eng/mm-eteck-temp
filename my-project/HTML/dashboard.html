@@ -52,6 +52,45 @@
     </div>
 
     <div class="admin-grid">
+      <section class="admin-panel" aria-labelledby="createCategoryTitle">
+        <h2 id="createCategoryTitle">إضافة قسم ومساره التعليمي</h2>
+        <form id="createCategoryForm">
+          <div class="field">
+            <label for="newCategoryName">اسم القسم</label>
+            <input id="newCategoryName" name="name" type="text" maxlength="100" required>
+          </div>
+          <div class="field">
+            <label for="newCategoryIcon">الأيقونة أو الرمز</label>
+            <input id="newCategoryIcon" name="icon" type="text" maxlength="32" value="📚" required>
+          </div>
+          <div class="field">
+            <label for="newCategoryDescription">نبذة القسم</label>
+            <textarea id="newCategoryDescription" name="description" rows="3" maxlength="1000" required></textarea>
+          </div>
+          <div class="field">
+            <label for="newCategoryPathTitle">اسم المسار التعليمي</label>
+            <input id="newCategoryPathTitle" name="path_title" type="text" maxlength="200" required>
+          </div>
+          <div class="field">
+            <label for="newCategoryPathDescription">وصف المسار</label>
+            <textarea id="newCategoryPathDescription" name="path_description" rows="3" maxlength="2000" required></textarea>
+          </div>
+          <div class="field">
+            <label for="newCategoryPathSteps">مراحل المسار (مرحلة في كل سطر)</label>
+            <textarea id="newCategoryPathSteps" name="path_steps" rows="5" maxlength="6000" required
+              placeholder="مثال: أساسيات المجال&#10;تطبيق المهارات&#10;مشروع نهائي"></textarea>
+          </div>
+          <button class="auth-btn" id="createCategoryBtn" type="submit">إضافة القسم</button>
+          <p class="msg" id="categoryMessage" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section class="admin-panel" aria-labelledby="categoriesTitle">
+        <h2 id="categoriesTitle">الأقسام الحالية</h2>
+        <p>عدّل اسم القسم ونبذته ومساره التعليمي في أي وقت.</p>
+        <ul class="admin-list" id="adminCategories" aria-live="polite"></ul>
+      </section>
+
       <section class="admin-panel" aria-labelledby="addAdminTitle">
         <h2 id="addAdminTitle">إضافة مسؤول</h2>
         <p>أدخل بريد حساب مسجل بالفعل في المنصة لمنحه صلاحيات الإدارة.</p>
@@ -82,7 +121,9 @@
           </div>
           <div class="field">
             <label for="newCourseCategory">المجال</label>
-            <input id="newCourseCategory" name="category" type="text" maxlength="100" required>
+            <input id="newCourseCategory" name="category" type="text" maxlength="100"
+              list="courseCategoryOptions" required>
+            <datalist id="courseCategoryOptions"></datalist>
           </div>
           <div class="field">
             <label for="newCourseDescription">وصف الدورة</label>

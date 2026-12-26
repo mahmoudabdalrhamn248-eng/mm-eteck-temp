@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MMETECK | تعلّم، طوّر مهاراتك وابنِ مستقبلك</title>
-<meta name="description" content="منصة MMETECK التعليمية، دورات مجانية ومدفوعة ومسارات تعليمية وشهادات معتمدة">
+<meta name="description" content="منصة MMETECK التعليمية، دورات مجانية ومدفوعة في أقسام تقنية متنوعة وشهادات معتمدة">
 <link rel="stylesheet" href="../CSS/style.CSS">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="icon" type="image/jpeg" href="../IMGS/1d99596d-9741-4450-a28f-26af4f25e69e.jpg">
@@ -24,8 +24,8 @@
     <a href="index.html" class="logo"><img src="../IMGS/1d99596d-9741-4450-a28f-26af4f25e69e.jpg" data-light-src="../IMGS/1d99596d-9741-4450-a28f-26af4f25e69e.jpg" data-dark-src="../IMGS/1b170049-7a18-4773-bf3a-ea6121a8a762.jpg" alt="MMETECK"></a>
     <nav class="nav" id="nav">
       <a href="#" class="active">الرئيسية</a>
+      <a href="#categories">الأقسام</a>
       <a href="#courses">الدورات</a>
-      <a href="#paths">المسارات</a>
       <a href="#instructors">المدربون</a>
       <a href="#pricing">الأسعار</a>
       <a href="#faq">الأسئلة الشائعة</a>
@@ -48,7 +48,7 @@
     <div class="hero-text">
       <span class="badge">منصة تعليمية عربية متخصصة في التكنولوجيا</span>
       <h1>تعلّم، طوّر مهاراتك<br><span>وابنِ مستقبلك</span></h1>
-      <p>دورات عملية ومسارات تعليمية كاملة من الصفر حتى الاحتراف، مع مشاريع تطبيقية وشهادة معتمدة.</p>
+      <p>دورات عملية في أقسام تقنية متنوعة، مع مشاريع تطبيقية وشهادة معتمدة.</p>
       <form class="search" id="searchForm">
         <input type="search" id="searchInput" placeholder="ابحث عن دورة، مهارة أو مدرب...">
         <button type="submit">ابحث</button>
@@ -86,13 +86,6 @@
   </div>
 </section>
 
-<section class="section alt category-path" id="categoryPath" hidden>
-  <div class="container narrow">
-    <h2 class="title" id="categoryPathTitle"></h2>
-    <div class="category-path-card" id="categoryPathCard"></div>
-  </div>
-</section>
-
 <section class="section alt" id="courses">
   <div class="container">
     <h2 class="title">الدورات <span>الأكثر طلباً</span></h2>
@@ -104,13 +97,6 @@
     <div class="grid courses" id="coursesGrid">
       <p class="loading">جاري تحميل الدورات...</p>
     </div>
-  </div>
-</section>
-
-<section class="section" id="paths">
-  <div class="container">
-    <h2 class="title">مسارات تعليمية <span>من الصفر للاحتراف</span></h2>
-    <div class="grid paths" id="pathsGrid"></div>
   </div>
 </section>
 
@@ -178,7 +164,7 @@
       <img src="../IMGS/1b170049-7a18-4773-bf3a-ea6121a8a762.jpg" data-light-src="../IMGS/1b170049-7a18-4773-bf3a-ea6121a8a762.jpg" data-dark-src="../IMGS/1b170049-7a18-4773-bf3a-ea6121a8a762.jpg" alt="MMETECK" class="footer-logo">
       <p>منصة عربية لتعليم التكنولوجيا من الصفر حتى الاحتراف.</p>
     </div>
-    <div><h4>المنصة</h4><a href="#courses">الدورات</a><a href="#paths">المسارات</a><a href="#pricing">الأسعار</a></div>
+    <div><h4>المنصة</h4><a href="#categories">الأقسام</a><a href="#courses">الدورات</a><a href="#pricing">الأسعار</a></div>
     <div><h4>الدعم</h4><a href="#faq">الأسئلة الشائعة</a><a href="#">تواصل معنا</a><a href="#">سياسة الاسترجاع</a></div>
     <div>
       <h4>النشرة البريدية</h4>
@@ -196,6 +182,6 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../DATABASE/config.JS"></script>
 <script src="../JS/catalog.JS"></script>
-<script src="../JS/script.JS?v=cc53b2e"></script>
+<script src="../JS/script.JS?v=20261226-categories"></script>
 </body>
 </html>

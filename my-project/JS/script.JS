@@ -64,93 +64,41 @@ function tickCountdown() {
 tickCountdown();
 setInterval(tickCountdown, 1000);
 
-// الفئات
-const categories = [
-  {
-    icon: '💻', name: 'البرمجة', count: 'دورات في لغات وتطوير الويب',
-    pathTitle: 'مسار مطور الويب الكامل',
-    pathDescription: 'ابدأ بأساسيات التفكير البرمجي وابنِ مهاراتك خطوة بخطوة حتى تنشر مشروع ويب متكامل.',
-    pathSteps: ['أساسيات البرمجة والتفكير المنطقي', 'HTML وCSS لبناء واجهات الويب', 'JavaScript والتفاعل مع المستخدم', 'مشروع ويب متكامل ونشره']
-  },
-  {
-    icon: '🤖', name: 'الذكاء الاصطناعي', count: 'تعلم آلي وتحليل بيانات',
-    pathTitle: 'مسار الذكاء الاصطناعي',
-    pathDescription: 'تعلّم التعامل مع البيانات وبناء نماذج تعلم آلي بمشروعات تطبيقية.',
-    pathSteps: ['أساسيات Python', 'تحليل البيانات ومبادئ الإحصاء', 'مفاهيم التعلم الآلي', 'تطبيق نموذج على مشروع عملي']
-  },
-  {
-    icon: '🎨', name: 'UI/UX', count: 'تصميم واجهات وتجربة مستخدم',
-    pathTitle: 'مسار مصمم UI/UX',
-    pathDescription: 'انتقل من فهم احتياجات المستخدم إلى تصميم واجهات واختبارها وتجهيز ملف أعمال.',
-    pathSteps: ['أساسيات تجربة المستخدم والبحث', 'بناء خرائط الرحلة والـ wireframes', 'تصميم واجهات باستخدام Figma', 'اختبار نموذج وتجهيز ملف الأعمال']
-  },
-  {
-    icon: '🛡️', name: 'الأمن السيبراني', count: 'حماية واختبار اختراق',
-    pathTitle: 'مسار أساسيات الأمن السيبراني',
-    pathDescription: 'ابدأ بأساسيات الشبكات والأنظمة ثم تعلّم ممارسات الحماية والدفاع في بيئات تدريبية آمنة.',
-    pathSteps: ['أساسيات الشبكات وأنظمة التشغيل', 'مبادئ أمن المعلومات وإدارة المخاطر', 'مراقبة الأنظمة والاستجابة للحوادث', 'مشروع تطبيقي لتقييم وتحسين الحماية']
-  },
-  {
-    icon: '☁️', name: 'الحوسبة السحابية', count: 'سيرفرات ونشر التطبيقات',
-    pathTitle: 'مسار الحوسبة السحابية',
-    pathDescription: 'تعلّم تجهيز التطبيقات ونشرها وإدارتها ومراقبتها على الخدمات السحابية.',
-    pathSteps: ['أساسيات Linux والشبكات', 'مفاهيم وخدمات الحوسبة السحابية', 'نشر التطبيقات وإدارة الحاويات', 'المراقبة والنسخ الاحتياطي لمشروع سحابي']
-  },
-  {
-    icon: '🗄️', name: 'قواعد البيانات', count: 'SQL وإدارة البيانات',
-    pathTitle: 'مسار قواعد البيانات',
-    pathDescription: 'من كتابة استعلامات SQL إلى تصميم قاعدة بيانات آمنة وفعالة لتطبيق حقيقي.',
-    pathSteps: ['مبادئ البيانات والجداول والعلاقات', 'SQL للاستعلام والإضافة والتحديث', 'تصميم قواعد البيانات وتحسينها', 'ربط قاعدة البيانات بتطبيق عملي']
-  },
-  {
-    icon: '📱', name: 'تطبيقات الموبايل', count: 'أندرويد وآيفون',
-    pathTitle: 'مسار تطوير تطبيقات الموبايل',
-    pathDescription: 'صمّم تطبيقاً متكاملاً يبدأ من الواجهة وينتهي بتجهيزه للاختبار والنشر.',
-    pathSteps: ['أساسيات Dart وFlutter', 'بناء الشاشات والتنقل بينها', 'التعامل مع البيانات وواجهات API', 'اختبار التطبيق وتجهيزه للنشر']
-  },
-  {
-    icon: '📈', name: 'التسويق الرقمي', count: 'إعلانات وسوشيال ميديا',
-    pathTitle: 'مسار التسويق الرقمي',
-    pathDescription: 'خطط لحملات رقمية مبنية على الجمهور والمحتوى وقراءة النتائج.',
-    pathSteps: ['أساسيات التسويق وتحديد الجمهور', 'إنشاء المحتوى وإدارة القنوات', 'إعداد الحملات الإعلانية', 'قياس النتائج وتحسين الحملة']
+// الأقسام
+let categories = [];
+
+function renderCategories() {
+  $('#catsGrid').innerHTML = categories.length
+    ? categories.map((category) => `
+      <a class="cat" href="category.html?id=${encodeURIComponent(category.id)}&amp;name=${encodeURIComponent(category.name)}">
+        <span>${esc(category.icon || '📚')}</span>
+        <h3>${esc(category.name)}</h3>
+        <p>${esc(category.description || '')}</p>
+      </a>`).join('')
+    : '<p class="loading">لا توجد أقسام متاحة حالياً.</p>';
+}
+
+async function loadCategories() {
+  if (!window.supabaseClient) {
+    categories = window.MMETECK_CATEGORY_CATALOG || [];
+    renderCategories();
+    return;
   }
-];
-$('#catsGrid').innerHTML = categories.map(c => `
-  <div class="cat" data-cat="${esc(c.name)}">
-    <span>${c.icon}</span>
-    <h3>${esc(c.name)}</h3>
-    <p>${esc(c.count)}</p>
-  </div>`).join('');
 
-// المسارات
-$('#pathsGrid').innerHTML = categories.map(p => `
-  <div class="path">
-    <h3>${esc(p.pathTitle)}</h3>
-    <p>${esc(p.pathDescription)}</p>
-    <div class="steps">${p.pathSteps.length} مراحل تعليمية • ${esc(p.name)}</div>
-  </div>`).join('');
+  const { data, error } = await window.supabaseClient
+    .from('categories')
+    .select('id,name,icon,description')
+    .order('name', { ascending: true });
+  if (error) {
+    console.error('MMETECK: تعذر تحميل الأقسام', error);
+    $('#catsGrid').innerHTML = '<p class="loading">تعذر تحميل الأقسام. حاول تحديث الصفحة.</p>';
+    return;
+  }
 
-function showCategoryPath(categoryName) {
-  const category = categories.find(item => item.name === categoryName);
-  if (!category) return;
-
-  $('#categoryPathTitle').innerHTML = `المسار التعليمي في <span>${esc(category.name)}</span>`;
-  $('#categoryPathCard').innerHTML = `
-    <h3>${esc(category.pathTitle)}</h3>
-    <p>${esc(category.pathDescription)}</p>
-    <ol class="category-path-steps">
-      ${category.pathSteps.map(step => `<li>${esc(step)}</li>`).join('')}
-    </ol>
-    <button class="btn-primary" id="viewPathCourses" type="button">اعرض كورسات المسار</button>`;
-  $('#categoryPath').hidden = false;
-  $('#viewPathCourses').addEventListener('click', () => {
-    $('#courses').scrollIntoView({ behavior: 'smooth' });
-  });
+  categories = data || [];
+  renderCategories();
 }
-
-function hideCategoryPath() {
-  $('#categoryPath').hidden = true;
-}
+loadCategories();
 
 const instructors = [
   { icon: '💻', name: 'فريق البرمجة', role: 'تطوير الويب وبناء المشاريع العملية' },
@@ -298,26 +246,16 @@ $$('.filter').forEach(btn => btn.addEventListener('click', () => {
 // البحث
 $('#searchForm').addEventListener('submit', (e) => {
   e.preventDefault();
-  hideCategoryPath();
   searchText = $('#searchInput').value.trim();
   renderCourses();
   $('#courses').scrollIntoView({ behavior: 'smooth' });
 });
 $$('.tags button').forEach(btn => btn.addEventListener('click', () => {
-  hideCategoryPath();
   searchText = btn.dataset.search;
   $('#searchInput').value = searchText;
   renderCourses();
   $('#courses').scrollIntoView({ behavior: 'smooth' });
 }));
-$$('.cat').forEach(cat => cat.addEventListener('click', () => {
-  searchText = cat.dataset.cat;
-  $('#searchInput').value = searchText;
-  renderCourses();
-  showCategoryPath(searchText);
-  $('#categoryPath').scrollIntoView({ behavior: 'smooth' });
-}));
-
 // النشرة البريدية
 $('#newsletterForm').addEventListener('submit', async (e) => {
   e.preventDefault();

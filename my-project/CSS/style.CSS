@@ -286,19 +286,18 @@ button{cursor:pointer;font-family:inherit}
 /* الأقسام */
 .section{padding:70px 0}
 .section.alt{background:var(--bg-alt)}
-.category-path[hidden]{display:none}
-.category-path,#courses{scroll-margin-top:96px}
+#courses{scroll-margin-top:96px}
 .title{text-align:center;font-size:34px;font-weight:900;color:var(--navy);margin-bottom:38px}
 .title span{color:var(--blue)}
 .grid{display:grid;gap:22px}
 .cats{grid-template-columns:repeat(4,1fr)}
-.courses,.paths,.instructors,.features{grid-template-columns:repeat(3,1fr)}
+.courses,.instructors,.features{grid-template-columns:repeat(3,1fr)}
 .pricing{grid-template-columns:repeat(3,1fr);align-items:stretch}
 .loading{text-align:center;color:var(--muted);grid-column:1/-1;padding:30px}
 
 /* الفئات */
-.cat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
-  padding:26px;text-align:center;transition:.2s;cursor:pointer}
+.cat{display:block;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:26px;text-align:center;text-decoration:none;color:inherit;transition:.2s;cursor:pointer}
 .cat:hover{transform:translateY(-4px);box-shadow:var(--shadow);border-color:var(--blue)}
 .cat span{font-size:40px;display:block;margin-bottom:10px}
 .cat h3{color:var(--navy)}
@@ -328,16 +327,15 @@ button{cursor:pointer;font-family:inherit}
 .price-now.free{color:var(--blue-dark)}
 .price-old{color:#91a4bc;text-decoration:line-through;font-size:14px;margin-right:6px}
 
-/* المسارات والمدربين والمميزات */
-.path,.instructor,.feature{background:var(--surface);border:1px solid var(--border);
+/* المدربون والمميزات */
+.instructor,.feature{background:var(--surface);border:1px solid var(--border);
   border-radius:var(--radius);padding:28px;transition:.2s}
-.path:hover,.instructor:hover,.feature:hover{box-shadow:var(--shadow);transform:translateY(-4px)}
-.path h3,.feature h3{color:var(--navy);margin-bottom:10px}
-.path p,.feature p{color:var(--muted);line-height:1.85;font-size:15px}
-.path .steps{margin-top:16px;color:var(--blue);font-weight:900}
+.instructor:hover,.feature:hover{box-shadow:var(--shadow);transform:translateY(-4px)}
+.feature h3{color:var(--navy);margin-bottom:10px}
+.feature p{color:var(--muted);line-height:1.85;font-size:15px}
 .category-path-card{background:var(--surface);border:1px solid var(--border);
   border-radius:20px;padding:clamp(22px,4vw,36px);box-shadow:var(--shadow)}
-.category-path-card h3{color:var(--navy);font-size:22px;margin-bottom:8px}
+.category-path-card h2{color:var(--navy);font-size:24px;margin-bottom:8px}
 .category-path-card p{color:var(--muted);line-height:1.85}
 .category-path-steps{counter-reset:path-step;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
   gap:12px;list-style:none;margin:22px 0 26px}
@@ -346,6 +344,16 @@ button{cursor:pointer;font-family:inherit}
   border-radius:12px;color:var(--text);font-weight:700}
 .category-path-steps li::before{content:counter(path-step);display:grid;place-items:center;
   flex:0 0 30px;height:30px;border-radius:50%;background:var(--blue);color:#fff;font-size:14px}
+.category-detail-page{padding-top:30px}
+.category-detail-header{display:flex;align-items:center;gap:22px;padding:28px;
+  border:1px solid var(--border);border-radius:20px;background:var(--surface);box-shadow:var(--shadow)}
+.category-detail-icon{display:grid;place-items:center;flex:0 0 88px;width:88px;height:88px;
+  border-radius:20px;background:var(--blue-soft);font-size:48px}
+.category-detail-header h1{color:var(--navy);font-size:clamp(28px,4vw,40px);margin:0 0 6px}
+.category-detail-header p{margin:0;color:var(--muted);line-height:1.8}
+.category-detail-eyebrow{color:var(--blue)!important;font-size:14px;font-weight:900}
+.category-path-section,.category-courses-section{padding:36px 0}
+.category-courses-section .title{margin-bottom:26px}
 .feature{text-align:center}
 .feature span{font-size:44px;display:block;margin-bottom:12px}
 .instructor{text-align:center}
@@ -396,7 +404,7 @@ footer p{line-height:1.9;font-size:15px}
 /* الموبايل */
 @media(max-width:992px){
   .cats{grid-template-columns:repeat(2,1fr)}
-  .courses,.paths,.instructors,.features,.pricing{grid-template-columns:repeat(2,1fr)}
+  .courses,.instructors,.features,.pricing{grid-template-columns:repeat(2,1fr)}
   .hero-flex{grid-template-columns:1fr}
   .footer-grid{grid-template-columns:1fr 1fr}
   .plan.featured{transform:none}
@@ -420,7 +428,7 @@ footer p{line-height:1.9;font-size:15px}
   .hero{padding:42px 0}
   .hero h1{font-size:clamp(30px,8vw,34px)}
   .hero-flex{gap:28px}
-  .courses,.paths,.instructors,.features,.pricing{grid-template-columns:1fr}
+  .courses,.instructors,.features,.pricing{grid-template-columns:1fr}
   .section{padding:52px 0}
   .hero-card{padding:26px 22px}
   .search input{min-width:0}
@@ -450,6 +458,8 @@ footer p{line-height:1.9;font-size:15px}
   .course-detail-action{align-items:stretch;flex-direction:column}
   .course-detail-action .btn-primary{text-align:center}
   .course-lesson-list{grid-template-columns:1fr}
+  .category-detail-header{align-items:flex-start;flex-direction:column;padding:22px}
+  .category-detail-icon{flex-basis:72px;width:72px;height:72px;font-size:40px}
   .admin-stats{grid-template-columns:1fr}
   .admin-panel{padding:20px}
   .admin-course-actions{flex-wrap:wrap}

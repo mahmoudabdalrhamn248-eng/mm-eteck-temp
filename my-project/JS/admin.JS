@@ -10,6 +10,9 @@ const addAdminBtn = document.getElementById('addAdminBtn');
 const createCourseForm = document.getElementById('createCourseForm');
 const createCourseBtn = document.getElementById('createCourseBtn');
 const createCourseMessage = document.getElementById('createCourseMessage');
+const createCategoryForm = document.getElementById('createCategoryForm');
+const createCategoryBtn = document.getElementById('createCategoryBtn');
+const categoryMessage = document.getElementById('categoryMessage');
 const logoutBtn = document.getElementById('logoutBtn');
 
 function showMessage(element, text, type = '') {
@@ -73,6 +76,281 @@ function getAdminErrorMessage(error) {
     return 'إعداد إدارة المسؤولين غير مكتمل. شغّل ملف DATABASE/admin-tools.SQL في Supabase.';
   }
   return 'حصلت مشكلة أثناء تنفيذ الطلب. حاول مرة أخرى.';
+}
+
+function getCategoryFormValues(form) {
+  const formData = new FormData(form);
+  const name = String(formData.get('name') || '').trim();
+  const icon = String(formData.get('icon') || '').trim();
+  const description = String(formData.get('description') || '').trim();
+  const pathTitle = String(formData.get('path_title') || '').trim();
+  const pathDescription = String(formData.get('path_description') || '').trim();
+  const pathSteps = String(formData.get('path_steps') || '')
+    .split(/\r?\n/)
+    .map((step) => step.trim())
+    .filter(Boolean);
+
+  if (!name || name.length > 100 || !icon || icon.length > 32 ||
+      !description || description.length > 1000 ||
+      !pathTitle || pathTitle.length > 200 ||
+      !pathDescription || pathDescription.length > 2000 ||
+      !pathSteps.length || pathSteps.length > 30 ||
+      pathSteps.some((step) => step.length > 200)) {
+    throw new Error('راجع بيانات القسم والمسار، وأضف من مرحلة إلى 30 مرحلة (200 حرف كحد أقصى لكل مرحلة).');
+  }
+
+  return {
+    name,
+    icon,
+    description,
+    path_title: pathTitle,
+    path_description: pathDescription,
+    path_steps: pathSteps
+  };
+}
+
+function createCategoryField(name, labelText, type, value, options = {}) {
+  const field = document.createElement('div');
+  field.className = 'field';
+  const label = document.createElement('label');
+  const inputId = `category-${options.id}-${name}`;
+  label.htmlFor = inputId;
+  label.textContent = labelText;
+  const input = document.createElement(type === 'textarea' ? 'textarea' : 'input');
+  input.id = inputId;
+  input.name = name;
+  if (type !== 'textarea') input.type = type;
+  if (type === 'textarea') input.rows = options.rows || 3;
+  input.maxLength = options.maxLength || 2000;
+  input.required = true;
+  input.value = value ?? '';
+  field.append(label, input);
+  return { field, input };
+}
+
+async function createCategory(event) {
+  event.preventDefault();
+  if (!window.supabaseClient) {
+    showMessage(categoryMessage, 'تعذر الاتصال بالخدمة. حدّث الصفحة وحاول مرة أخرى.', 'error');
+    return;
+  }
+
+  let categoryData;
+  try {
+    categoryData = getCategoryFormValues(createCategoryForm);
+  } catch (error) {
+    showMessage(categoryMessage, error.message, 'error');
+    return;
+  }
+
+  createCategoryBtn.disabled = true;
+  createCategoryBtn.textContent = 'جاري إضافة القسم...';
+  showMessage(categoryMessage, '');
+  try {
+    const { error } = await window.supabaseClient
+      .from('categories')
+      .insert(categoryData);
+    if (error) throw error;
+
+    showMessage(categoryMessage, `تمت إضافة قسم "${categoryData.name}" ومساره التعليمي.`, 'success');
+    createCategoryForm.reset();
+    document.getElementById('newCategoryIcon').value = '📚';
+    await loadAdminDashboardData().catch((refreshError) => {
+      console.error('MMETECK: تعذر تحديث لوحة الأقسام بعد الإضافة', refreshError);
+      showMessage(categoryMessage, 'تمت إضافة القسم، لكن تعذر تحديث القوائم. حدّث الصفحة.', 'error');
+    });
+  } catch (error) {
+    console.error('MMETECK: تعذر إضافة القسم', error);
+    showMessage(
+      categoryMessage,
+      error.code === '23505' ? 'يوجد قسم بهذا الاسم بالفعل.' : 'تعذر إضافة القسم. حاول مرة أخرى.',
+      'error'
+    );
+  } finally {
+    createCategoryBtn.disabled = false;
+    createCategoryBtn.textContent = 'إضافة القسم';
+  }
+}
+
+function renderAdminCategories(categories) {
+  const categoriesList = document.getElementById('adminCategories');
+  const categoryOptions = document.getElementById('courseCategoryOptions');
+  categoriesList.replaceChildren();
+  categoryOptions.replaceChildren();
+
+  categories.forEach((category) => {
+    const option = document.createElement('option');
+    option.value = category.name;
+    categoryOptions.append(option);
+
+    const item = document.createElement('li');
+    const title = document.createElement('strong');
+    title.textContent = `${category.icon} ${category.name}`;
+    const summary = document.createElement('span');
+    summary.textContent = category.description;
+    const path = document.createElement('span');
+    path.textContent = `المسار: ${category.path_title} · ${category.path_steps.length} مراحل`;
+    item.append(title, summary, path);
+
+    const editButton = document.createElement('button');
+    editButton.type = 'button';
+    editButton.className = 'btn-outline admin-action';
+    editButton.textContent = 'تعديل بيانات القسم';
+    const form = document.createElement('form');
+    form.className = 'admin-category-edit-form hidden';
+    const fieldOptions = { id: category.id };
+    const nameField = createCategoryField('name', 'اسم القسم', 'text', category.name, {
+      ...fieldOptions,
+      maxLength: 100
+    });
+    const iconField = createCategoryField('icon', 'الأيقونة أو الرمز', 'text', category.icon, {
+      ...fieldOptions,
+      maxLength: 32
+    });
+    const descriptionField = createCategoryField(
+      'description',
+      'نبذة القسم',
+      'textarea',
+      category.description,
+      { ...fieldOptions, maxLength: 1000, rows: 3 }
+    );
+    const pathTitleField = createCategoryField(
+      'path_title',
+      'اسم المسار التعليمي',
+      'text',
+      category.path_title,
+      { ...fieldOptions, maxLength: 200 }
+    );
+    const pathDescriptionField = createCategoryField(
+      'path_description',
+      'وصف المسار',
+      'textarea',
+      category.path_description,
+      { ...fieldOptions, maxLength: 2000, rows: 3 }
+    );
+    const pathStepsField = createCategoryField(
+      'path_steps',
+      'مراحل المسار (مرحلة في كل سطر)',
+      'textarea',
+      category.path_steps.join('\n'),
+      { ...fieldOptions, maxLength: 6000, rows: 5 }
+    );
+    form.append(
+      nameField.field,
+      iconField.field,
+      descriptionField.field,
+      pathTitleField.field,
+      pathDescriptionField.field,
+      pathStepsField.field
+    );
+    const actions = document.createElement('div');
+    actions.className = 'admin-course-actions';
+    const saveButton = document.createElement('button');
+    saveButton.type = 'submit';
+    saveButton.className = 'btn-primary admin-action';
+    saveButton.textContent = 'حفظ القسم';
+    const cancelButton = document.createElement('button');
+    cancelButton.type = 'button';
+    cancelButton.className = 'btn-outline admin-action';
+    cancelButton.textContent = 'إلغاء';
+    actions.append(saveButton, cancelButton);
+    form.append(actions);
+
+    editButton.addEventListener('click', () => {
+      form.classList.toggle('hidden');
+    });
+    cancelButton.addEventListener('click', () => {
+      form.reset();
+      form.classList.add('hidden');
+    });
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      let updates;
+      try {
+        updates = getCategoryFormValues(form);
+      } catch (error) {
+        showMessage(categoryMessage, error.message, 'error');
+        return;
+      }
+
+      editButton.disabled = true;
+      saveButton.disabled = true;
+      cancelButton.disabled = true;
+      saveButton.textContent = 'جاري الحفظ...';
+      showMessage(categoryMessage, '');
+      let coursesRenamed = false;
+      try {
+        if (updates.name !== category.name) {
+          const [nameResult, targetCoursesResult] = await Promise.all([
+            window.supabaseClient.from('categories')
+              .select('id')
+              .eq('name', updates.name)
+              .neq('id', category.id)
+              .maybeSingle(),
+            window.supabaseClient.from('courses')
+              .select('id')
+              .eq('category', updates.name)
+              .limit(1)
+          ]);
+          if (nameResult.error) throw nameResult.error;
+          if (targetCoursesResult.error) throw targetCoursesResult.error;
+          if (nameResult.data || targetCoursesResult.data?.length) {
+            throw new Error('اسم القسم مستخدم بالفعل في قسم أو دورات أخرى.');
+          }
+
+          const { error: renameError } = await window.supabaseClient
+            .from('courses')
+            .update({ category: updates.name })
+            .eq('category', category.name);
+          if (renameError) throw renameError;
+          coursesRenamed = true;
+        }
+
+        const { data, error } = await window.supabaseClient
+          .from('categories')
+          .update(updates)
+          .eq('id', category.id)
+          .select('id')
+          .maybeSingle();
+        if (error || !data) {
+          if (coursesRenamed) {
+            const { error: rollbackError } = await window.supabaseClient
+              .from('courses')
+              .update({ category: category.name })
+              .eq('category', updates.name);
+            if (rollbackError) {
+              console.error('MMETECK: تعذر استعادة أسماء تصنيفات الدورات', rollbackError);
+              throw new Error('تعذر حفظ القسم ولم تنجح استعادة أسماء الدورات؛ راجع الأقسام والدورات.');
+            }
+          }
+          throw error || new Error('لم يتم تحديث القسم.');
+        }
+
+        showMessage(categoryMessage, `تم تحديث بيانات قسم "${updates.name}".`, 'success');
+        await loadAdminDashboardData().catch((refreshError) => {
+          console.error('MMETECK: تعذر تحديث لوحة الأقسام بعد التعديل', refreshError);
+          showMessage(categoryMessage, 'تم تحديث القسم، لكن تعذر تحديث القوائم. حدّث الصفحة.', 'error');
+        });
+      } catch (error) {
+        console.error('MMETECK: تعذر تحديث بيانات القسم', error);
+        showMessage(categoryMessage, error.message || 'تعذر تحديث القسم. حاول مرة أخرى.', 'error');
+      } finally {
+        editButton.disabled = false;
+        saveButton.disabled = false;
+        cancelButton.disabled = false;
+        saveButton.textContent = 'حفظ القسم';
+      }
+    });
+
+    item.append(editButton, form);
+    categoriesList.append(item);
+  });
+
+  if (!categories.length) {
+    const emptyItem = document.createElement('li');
+    emptyItem.textContent = 'لا توجد أقسام بعد.';
+    categoriesList.append(emptyItem);
+  }
 }
 
 function renderAdmins(admins) {
@@ -195,6 +473,7 @@ function renderCourses(courses) {
       maxLength: 100,
       required: true
     });
+    categoryField.input.setAttribute('list', 'courseCategoryOptions');
     const descriptionField = createEditField(
       course.id,
       'description',
@@ -943,18 +1222,21 @@ function renderUsers(users) {
 }
 
 async function loadAdminDashboardData() {
-  const [courseCountResult, publishedResult, coursesResult, adminsResult, usersResult] = await Promise.all([
+  const [courseCountResult, publishedResult, coursesResult, categoriesResult, adminsResult, usersResult] = await Promise.all([
     window.supabaseClient.from('courses').select('id', { count: 'exact', head: true }),
     window.supabaseClient.from('courses').select('id', { count: 'exact', head: true })
       .eq('is_published', true),
     window.supabaseClient.from('courses')
       .select('id,title,category,description,is_published,price,is_free,thumbnail_url,rating,lessons_count,level,youtube_playlist_id')
       .order('created_at', { ascending: false }),
+    window.supabaseClient.from('categories')
+      .select('id,name,icon,description,path_title,path_description,path_steps')
+      .order('name', { ascending: true }),
     window.supabaseClient.rpc('list_admins'),
     window.supabaseClient.rpc('list_admin_users')
   ]);
 
-  const failedResult = [courseCountResult, publishedResult, coursesResult, adminsResult, usersResult]
+  const failedResult = [courseCountResult, publishedResult, coursesResult, categoriesResult, adminsResult, usersResult]
     .find((result) => result.error);
   if (failedResult) throw failedResult.error;
 
@@ -965,6 +1247,7 @@ async function loadAdminDashboardData() {
   document.getElementById('adminCount').textContent = String(admins.length);
   renderAdmins(admins);
   renderCourses(coursesResult.data || []);
+  renderAdminCategories(categoriesResult.data || []);
   renderUsers(users);
 }
 
@@ -1030,6 +1313,7 @@ addAdminForm.addEventListener('submit', async (event) => {
 });
 
 createCourseForm.addEventListener('submit', createCourse);
+createCategoryForm.addEventListener('submit', createCategory);
 
 logoutBtn.addEventListener('click', async () => {
   if (!window.supabaseClient) {
