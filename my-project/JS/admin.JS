@@ -13,6 +13,7 @@ const createCourseMessage = document.getElementById('createCourseMessage');
 const createCategoryForm = document.getElementById('createCategoryForm');
 const createCategoryBtn = document.getElementById('createCategoryBtn');
 const categoryMessage = document.getElementById('categoryMessage');
+const categoryListMessage = document.getElementById('categoryListMessage');
 const logoutBtn = document.getElementById('logoutBtn');
 
 function showMessage(element, text, type = '') {
@@ -196,6 +197,13 @@ function renderAdminCategories(categories) {
     editButton.type = 'button';
     editButton.className = 'btn-outline admin-action';
     editButton.textContent = 'تعديل بيانات القسم';
+    const deleteButton = document.createElement('button');
+    deleteButton.type = 'button';
+    deleteButton.className = 'btn-outline admin-action';
+    deleteButton.textContent = 'حذف القسم';
+    const categoryActions = document.createElement('div');
+    categoryActions.className = 'admin-course-actions';
+    categoryActions.append(editButton, deleteButton);
     const form = document.createElement('form');
     form.className = 'admin-category-edit-form hidden';
     const fieldOptions = { id: category.id };
@@ -259,6 +267,58 @@ function renderAdminCategories(categories) {
     editButton.addEventListener('click', () => {
       form.classList.toggle('hidden');
     });
+    deleteButton.addEventListener('click', async () => {
+      if (!window.confirm(`تأكيد حذف القسم "${category.name}"؟ لا يمكن حذف قسم به دورات.`)) return;
+
+      editButton.disabled = true;
+      deleteButton.disabled = true;
+      deleteButton.textContent = 'جاري التحقق...';
+      showMessage(categoryListMessage, '');
+      try {
+        const { count, error: coursesError } = await window.supabaseClient
+          .from('courses')
+          .select('id', { count: 'exact', head: true })
+          .eq('category', category.name);
+        if (coursesError) throw coursesError;
+        if (count === null) throw new Error('تعذر التحقق من دورات القسم.');
+        if (count > 0) {
+          showMessage(
+            categoryListMessage,
+            `لا يمكن حذف قسم "${category.name}" لوجود ${count} دورات به. انقل الدورات لقسم آخر أولاً.`,
+            'error'
+          );
+          return;
+        }
+
+        const { data, error } = await window.supabaseClient
+          .from('categories')
+          .delete()
+          .eq('id', category.id)
+          .select('id')
+          .maybeSingle();
+        if (error) throw error;
+        if (!data) throw new Error('القسم غير موجود أو لا تملك صلاحية حذفه.');
+
+        showMessage(categoryListMessage, `تم حذف قسم "${category.name}".`, 'success');
+        await loadAdminDashboardData().catch((refreshError) => {
+          console.error('MMETECK: تعذر تحديث لوحة الأقسام بعد الحذف', refreshError);
+          showMessage(categoryListMessage, 'تم حذف القسم، لكن تعذر تحديث القوائم. حدّث الصفحة.', 'error');
+        });
+      } catch (error) {
+        console.error('MMETECK: تعذر حذف القسم', error);
+        showMessage(
+          categoryListMessage,
+          error.code === '23503'
+            ? 'لا يمكن حذف القسم لوجود دورات مرتبطة به. انقل الدورات لقسم آخر أولاً.'
+            : 'تعذر حذف القسم. حاول مرة أخرى.',
+          'error'
+        );
+      } finally {
+        editButton.disabled = false;
+        deleteButton.disabled = false;
+        deleteButton.textContent = 'حذف القسم';
+      }
+    });
     cancelButton.addEventListener('click', () => {
       form.reset();
       form.classList.add('hidden');
@@ -269,7 +329,7 @@ function renderAdminCategories(categories) {
       try {
         updates = getCategoryFormValues(form);
       } catch (error) {
-        showMessage(categoryMessage, error.message, 'error');
+        showMessage(categoryListMessage, error.message, 'error');
         return;
       }
 
@@ -277,7 +337,7 @@ function renderAdminCategories(categories) {
       saveButton.disabled = true;
       cancelButton.disabled = true;
       saveButton.textContent = 'جاري الحفظ...';
-      showMessage(categoryMessage, '');
+      showMessage(categoryListMessage, '');
       let coursesRenamed = false;
       try {
         if (updates.name !== category.name) {
@@ -326,14 +386,14 @@ function renderAdminCategories(categories) {
           throw error || new Error('لم يتم تحديث القسم.');
         }
 
-        showMessage(categoryMessage, `تم تحديث بيانات قسم "${updates.name}".`, 'success');
+        showMessage(categoryListMessage, `تم تحديث بيانات قسم "${updates.name}".`, 'success');
         await loadAdminDashboardData().catch((refreshError) => {
           console.error('MMETECK: تعذر تحديث لوحة الأقسام بعد التعديل', refreshError);
-          showMessage(categoryMessage, 'تم تحديث القسم، لكن تعذر تحديث القوائم. حدّث الصفحة.', 'error');
+          showMessage(categoryListMessage, 'تم تحديث القسم، لكن تعذر تحديث القوائم. حدّث الصفحة.', 'error');
         });
       } catch (error) {
         console.error('MMETECK: تعذر تحديث بيانات القسم', error);
-        showMessage(categoryMessage, error.message || 'تعذر تحديث القسم. حاول مرة أخرى.', 'error');
+        showMessage(categoryListMessage, error.message || 'تعذر تحديث القسم. حاول مرة أخرى.', 'error');
       } finally {
         editButton.disabled = false;
         saveButton.disabled = false;
@@ -342,7 +402,7 @@ function renderAdminCategories(categories) {
       }
     });
 
-    item.append(editButton, form);
+    item.append(categoryActions, form);
     categoriesList.append(item);
   });
 
