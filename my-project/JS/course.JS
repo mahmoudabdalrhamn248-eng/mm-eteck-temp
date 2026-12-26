@@ -100,6 +100,7 @@ async function renderCourseContent(course, lessons, authenticatedUser) {
   const content = document.getElementById('courseContent');
   const playlist = document.getElementById('coursePlaylist');
   const accessGate = document.getElementById('courseAccessGate');
+  const accessMessage = document.getElementById('courseAccessMessage');
   const accessLogin = document.getElementById('courseAccessLogin');
   const playerWrap = document.getElementById('courseLessonPlayer');
   const player = document.getElementById('courseVideoPlayer');
@@ -110,6 +111,7 @@ async function renderCourseContent(course, lessons, authenticatedUser) {
   player.removeAttribute('src');
   playerWrap.hidden = true;
   accessGate.hidden = true;
+  accessLogin.hidden = false;
 
   const validLessons = lessons.filter((lesson) =>
     getYouTubeEmbedUrl(lesson.youtube_url || lesson.youtube_video_id)
@@ -130,19 +132,36 @@ async function renderCourseContent(course, lessons, authenticatedUser) {
   startAction.textContent = 'سجّل دخولك لمشاهدة المحاضرات';
   startAction.onclick = null;
 
-  if (!window.supabaseClient || !window.getCurrentUser) return;
-
+  let user;
   try {
-    const user = authenticatedUser === undefined
-      ? await window.getCurrentUser()
-      : authenticatedUser;
-    if (!user) return;
-
-    content.hidden = false;
-    renderAuthorizedCourseLessons();
+    if (authenticatedUser !== undefined) {
+      user = authenticatedUser;
+    } else {
+      user = window.supabaseClient && window.getCurrentUser
+        ? await window.getCurrentUser()
+        : null;
+    }
   } catch (error) {
     console.error('MMETECK: تعذر التحقق من تسجيل الدخول لمشاهدة المحاضرات', error);
+    content.hidden = false;
+    accessGate.hidden = false;
+    accessMessage.textContent = 'تعذر التحقق من حالة الدخول. حدّث الصفحة وحاول مرة أخرى.';
+    accessLogin.hidden = true;
+    startAction.href = '#courseContent';
+    startAction.textContent = 'تعذر التحقق من الدخول';
+    startAction.onclick = null;
+    return;
   }
+
+  content.hidden = false;
+  if (!user) {
+    accessGate.hidden = false;
+    return;
+  }
+
+  accessGate.hidden = true;
+  accessLogin.hidden = true;
+  renderAuthorizedCourseLessons();
 
   function renderAuthorizedCourseLessons() {
   lessons.forEach((lesson) => {
